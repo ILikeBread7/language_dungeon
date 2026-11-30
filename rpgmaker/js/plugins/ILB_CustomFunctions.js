@@ -1860,11 +1860,11 @@ var $f = $f || {};
     });
 
     $f.ENEMY_DATA = new Map([
-        [ $f.ENEMY_TYPES.BAT, { maxHp: 30, attack: 20, countersArrows: true } ],
-        [ $f.ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, explodes: true } ],
-        [ $f.ENEMY_TYPES.AREA, { maxHp: 40, attack: 15, countersArea: true } ],
+        [ $f.ENEMY_TYPES.BAT, { maxHp: 30, attack: 20, defense: 1, countersArrows: true } ],
+        [ $f.ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, defense: 1, explodes: true } ],
+        [ $f.ENEMY_TYPES.AREA, { maxHp: 40, attack: 15, defense: 1, countersArea: true } ],
 
-        [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30 } ]
+        [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8 } ]
     ]);
 
     const ENEMY_TYPE_TO_INDEX_MAP = [ ...Object.values($f.ENEMY_TYPES), ...Object.values($f.BOSS_TYPES) ]
@@ -2042,26 +2042,29 @@ var $f = $f || {};
         return 1 - ((1 - baseChance) ** (modifier + 1));
     }
 
-    $f.playerDamage = () => {
-        const minDamage = 15;
-        const maxDamage = 25;
+    $f.damageToEnemy = (enemyData, isCriticalHit) => {
         const powerBoosts = $gameParty.numItems($dataItems[19]);
-        
-        let damage = Math.random() * (maxDamage - minDamage) + minDamage;
-        damage *= 1.2 ** powerBoosts;
-        if ($ns.isCriticalHit) {
-            damage *= 2;
+        let attack = 20 * (1.2 ** powerBoosts);
+        if (isCriticalHit) {
+            attack *= 2;
         }
-        return Math.floor(damage);
+        const defense = enemyData.defense;
+        return damageCalculation(attack, defense);
     }
 
-    $f.enemyDamage = enemyData => {
-        const VARIANCE = 0.25;
+    $f.damageToPlayer = enemyData => {
         const defenseBoosts = $gameParty.numItems($dataItems[21]);
-        const attack = enemyData.attack * (0.8 ** defenseBoosts);
+        const defense =  0.8 ** defenseBoosts;
+        const attack = enemyData.attack;
+        return damageCalculation(attack, defense);
+    }
 
-        const minDamage = attack *  (1 - VARIANCE);
-        const maxDamage = attack *  (1 + VARIANCE);
+    function damageCalculation(attack, defense) {
+        const VARIANCE = 0.25;
+        const baseDamage = attack * defense;
+
+        const minDamage = baseDamage *  (1 - VARIANCE);
+        const maxDamage = baseDamage *  (1 + VARIANCE);
         return Math.floor(Math.random() * (maxDamage - minDamage) + minDamage);
     }
 
