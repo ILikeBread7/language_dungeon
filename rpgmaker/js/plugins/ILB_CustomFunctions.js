@@ -121,6 +121,11 @@ var $f = $f || {};
                 continue;
             }
 
+            const enemyData = $f.getEnemyData(event);
+            if (enemyData.hasSpecialMovement) {
+                event.quiz.isSpecialMoving = true;
+            }
+
             event.setMoveSpeed(realMoveSpeed);
             const playerDistance = distance($gamePlayer, event);
             if (playerDistance === 1 && isTrigerrable(event)) {
@@ -129,7 +134,12 @@ var $f = $f || {};
                 currentEnemyIndex++;
                 return;
             }
-            moveEnemy(event, $gamePlayer, playerDistance);
+
+            if (event.quiz.isSpecialMoving) {
+                event.start();
+            } else {
+                moveEnemy(event, $gamePlayer, playerDistance);
+            }
             applyPoisonDamage(event);
         }
 
@@ -251,6 +261,12 @@ var $f = $f || {};
         $f.setDirection(enemy, oldDirection);
     }
 
+    $f.moveEnemy = enemyEvent => {
+        const player = $gamePlayer;
+        const playerDistance = distance(enemyEvent, player);
+        moveEnemy(enemyEvent, player, playerDistance);
+    };
+
     function subtractMoveAwayLeftPenalties(directions, moveAwayFromPlayerPenalty, moveAwayFromPlayerDiagonalPenalty) {
         directions[4] -= moveAwayFromPlayerPenalty;
         directions[1] -= moveAwayFromPlayerDiagonalPenalty;
@@ -289,9 +305,12 @@ var $f = $f || {};
             return;
         }
 
+        const wasSpecialMoving = this.quiz.isSpecialMoving;
+        const wasAttacking = this.quiz.isAttacking;
         this.quiz.isAttacking = false;
+        this.quiz.isSpecialMoving = false;
 
-        if (!$ns.attackCancelled && !$ns.areaAttack && !$ns.arrowHit) {
+        if ((!wasSpecialMoving || wasAttacking) && !$ns.attackCancelled && !$ns.areaAttack && !$ns.arrowHit) {
             moveEnemies();
         }
 
@@ -1852,9 +1871,10 @@ var $f = $f || {};
     $f.ENEMY_TYPES = Object.freeze({
         BAT: 'bat',
         EXPLODES: 'explodes',
-        AREA: 'area'
+        AREA: 'area',
+        FORMS: 'forms'
     });
-
+    
     $f.BOSS_TYPES = Object.freeze({
         BOSS: 'boss'
     });
@@ -1863,6 +1883,13 @@ var $f = $f || {};
         [ $f.ENEMY_TYPES.BAT, { maxHp: 30, attack: 20, defense: 1, countersArrows: true } ],
         [ $f.ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, defense: 1, explodes: true } ],
         [ $f.ENEMY_TYPES.AREA, { maxHp: 40, attack: 15, defense: 1, countersArea: true } ],
+        [ $f.ENEMY_TYPES.FORMS, {
+            maxHp: 50, attack: 10, defense: 1, hasSpecialMovement: true,
+            forms: {
+                test1: { attack: 20, defense: 2 },
+                test2: { attack: 5, defense: 0.5 }
+            }
+        } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8 } ]
     ]);
@@ -1874,6 +1901,15 @@ var $f = $f || {};
         }, new Map());
 
     Object.values($f.BOSS_TYPES).forEach(type => $f.ENEMY_DATA.get(type).boss = true);
+
+    $f.getEnemyData = enemyEvent => {
+        const data = $f.ENEMY_DATA.get(enemyEvent.quiz.enemyType);
+        const form = enemyEvent.quiz.form;
+        if (data?.forms?.[form]) {
+            return { ...data, ...data.forms[form] };
+        }
+        return data;
+    }
 
     function getRandomEnemyTypeWithData() {
         const types = Object.values($f.ENEMY_TYPES);
