@@ -1891,7 +1891,7 @@ var $f = $f || {};
             }
         } ],
 
-        [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8 } ]
+        [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
 
     const ENEMY_TYPE_TO_INDEX_MAP = [ ...Object.values($f.ENEMY_TYPES), ...Object.values($f.BOSS_TYPES) ]
@@ -2073,6 +2073,8 @@ var $f = $f || {};
         event.quiz.hp = enemyData.data.maxHp;
         addEvent(event, x, y);
     }
+
+    $f.summonEnemies = () => createMonsterHouse($gamePlayer.currentRoom());
 
     $f.chanceCalc = (baseChance, modifier) => {
         return 1 - ((1 - baseChance) ** (modifier + 1));
