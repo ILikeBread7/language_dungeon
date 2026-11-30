@@ -329,6 +329,7 @@ var $f = $f || {};
             Math.abs(entity1.y - entity2.y)
         );
     }
+    $f.distance = distance;
 
     $f.setEnemyTexts = () => {
         $characterLabels.clear();
@@ -1872,7 +1873,8 @@ var $f = $f || {};
         BAT: 'bat',
         EXPLODES: 'explodes',
         AREA: 'area',
-        FORMS: 'forms'
+        FORMS: 'forms',
+        ARCHER: 'archer'
     });
     
     $f.BOSS_TYPES = Object.freeze({
@@ -1890,6 +1892,7 @@ var $f = $f || {};
                 test2: { attack: 5, defense: 0.5 }
             }
         } ],
+        [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, hasSpecialMovement: true } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
@@ -2178,5 +2181,45 @@ var $f = $f || {};
     }
 
     $f.applyPoisonDamage = applyPoisonDamage;
+
+    $f.enemyCanShootArrowAtPlayer = enemyEvent => {
+        const player = $gamePlayer;
+        const enemy = enemyEvent;
+
+        if (
+            player.x !== enemy.x && player.y !== enemy.y
+            && Math.abs(player.x - enemy.x) !== Math.abs(player.y - enemy.y)
+        ) {
+            return false;
+        }
+
+        const directions = [];
+        if (enemy.x > player.x) {
+            directions.push(4);
+        } else if (enemy.x < player.x) {
+            directions.push(6);
+        }
+        if (enemy.y > player.y) {
+            directions.push(8);
+        } else if (enemy.y < player.y) {
+            directions.push(2);
+        }
+
+        for (
+            let deltaX = Math.sign(player.x - enemy.x),
+                deltaY = Math.sign(player.y - enemy.y),
+                x = enemy.x,
+                y = enemy.y;
+            x !== player.x || y !== player.y;
+            (x += deltaX), (y += deltaY)
+        ) {
+            directions.forEach(direction => console.log($gameMap.isPassable(x, y, direction)))
+            if (!directions.every(direction => $gameMap.isPassable(x, y, direction))) {
+                return false;
+            }
+        }
+
+        return true;
+    };
 
 })();
