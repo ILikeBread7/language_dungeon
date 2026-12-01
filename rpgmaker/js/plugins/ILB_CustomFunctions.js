@@ -128,14 +128,19 @@ var $f = $f || {};
 
             event.setMoveSpeed(realMoveSpeed);
             const playerDistance = distance($gamePlayer, event);
-            if (playerDistance === 1 && isTrigerrable(event)) {
+            const ENEMY_ARROW_RANGE = 10;
+
+            if (enemyData.shootsArrows && playerDistance < ENEMY_ARROW_RANGE && $f.enemyCanShootArrowAtPlayer(event)) {
+                event.turnTowardPlayer();
+                const arrow = $gameMap.events().find(event => event.event().meta.arrow);
+                arrow.copyPosition(event);
+                $ns.enemyArrow = true;
+            } else if (playerDistance === 1 && isTrigerrable(event)) {
                 event.quiz.isAttacking = true;
                 event.start();
                 currentEnemyIndex++;
                 return;
-            }
-
-            if (event.quiz.isSpecialMoving) {
+            } else if (event.quiz.isSpecialMoving) {
                 event.start();
             } else {
                 moveEnemy(event, $gamePlayer, playerDistance);
@@ -147,8 +152,8 @@ var $f = $f || {};
             currentEnemyIndex = 0;
         }
     }
-
     $f.moveEnemies = moveEnemies;
+    $f.resetCurrentEnemyIndex = () => currentEnemyIndex = 0;
 
     /**
      * @param {{ x: number, y: number }} target 
@@ -1892,7 +1897,7 @@ var $f = $f || {};
                 test2: { attack: 5, defense: 0.5 }
             }
         } ],
-        [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, hasSpecialMovement: true } ],
+        [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
@@ -2216,7 +2221,6 @@ var $f = $f || {};
             x !== player.x || y !== player.y;
             (x += deltaX), (y += deltaY)
         ) {
-            directions.forEach(direction => console.log($gameMap.isPassable(x, y, direction)))
             if (!directions.every(direction => $gameMap.isPassable(x, y, direction))) {
                 return false;
             }
