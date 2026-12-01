@@ -151,7 +151,7 @@ var $f = $f || {};
             } else if (event.quiz.isSpecialMoving) {
                 event.start();
             } else {
-                moveEnemy(event, $gamePlayer, playerDistance);
+                moveEnemy(event, enemyData, $gamePlayer, playerDistance);
             }
             applyPoisonDamage(event);
         }
@@ -206,7 +206,7 @@ var $f = $f || {};
         }
     }
 
-    function moveEnemy(enemy, player, playerDistance) {
+    function moveEnemy(enemy, enemyData, player, playerDistance) {
         const initialValue = 1;
         const directions = Array(10).fill(initialValue);
         directions[0] = directions[5] = Number.MIN_SAFE_INTEGER;
@@ -215,12 +215,39 @@ var $f = $f || {};
         const moveAwayFromPlayerDiagonalPenalty = Math.floor(moveAwayFromPlayerPenalty / 2) + 1;
         const followPlayerValue = 10;
         const followPlayerDiagonalValue = Math.floor(followPlayerValue / 2) + 1;
-        let minValueThreshold = initialValue - reverseDirectionPenalty;
-        
+        const minValueThreshold = Number.MIN_SAFE_INTEGER;
+
         directions[enemy.reverseDir(getActualDirection(enemy))] -= reverseDirectionPenalty;
+        
+        if (enemyData.avoidsArrows !== undefined) {
+            const arrowLinePenalty = enemyData.avoidsArrows;
+            if (playerCanShootArrowAtEnemy({ x: enemy.x + 1, y: enemy.y })) {
+                directions[6] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x - 1, y: enemy.y })) {
+                directions[4] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x, y: enemy.y + 1 })) {
+                directions[2] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x, y: enemy.y - 1 })) {
+                directions[8] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x - 1, y: enemy.y + 1 })) {
+                directions[1] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x + 1, y: enemy.y + 1 })) {
+                directions[3] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x - 1, y: enemy.y - 1 })) {
+                directions[7] -= arrowLinePenalty;
+            }
+            if (playerCanShootArrowAtEnemy({ x: enemy.x + 1, y: enemy.y - 1 })) {
+                directions[9] -= arrowLinePenalty;
+            }
+        }
 
         if (playerDistance <= distanceToFollow || enemy.isSameRoomWithPlayer()) {
-            minValueThreshold = initialValue - moveAwayFromPlayerPenalty;
             const xDiff = player.x - enemy.x;
             const yDiff = player.y - enemy.y;
 
@@ -258,7 +285,7 @@ var $f = $f || {};
         const sortedDirections = shuffle(
             directions
                 .map((value, index) => ({ dir: index, value }))
-                .filter(({value}) => value >= minValueThreshold)
+                .filter(({value}) => value > minValueThreshold)
         ).sort((dir1, dir2) => dir2.value - dir1.value)
         .map(({dir}) => dir);
 
@@ -274,10 +301,21 @@ var $f = $f || {};
         $f.setDirection(enemy, oldDirection);
     }
 
+    /**
+     * 
+     * @param {{x: number, y: number}} entity1 
+     * @param {{x: number, y: number}} entity2 
+     */
+    function isInArrowSight(entity1, entity2) {
+        return entity1.x === entity2.x || entity1.y === entity2.y
+            || Math.abs(entity1.x - entity2.x) === Math.abs(entity1.y - entity2.y);
+    }
+
     $f.moveEnemy = enemyEvent => {
         const player = $gamePlayer;
         const playerDistance = distance(enemyEvent, player);
-        moveEnemy(enemyEvent, player, playerDistance);
+        const enemyData = $f.getEnemyData(enemyEvent);
+        moveEnemy(enemyEvent, enemyData, player, playerDistance);
     };
 
     function subtractMoveAwayLeftPenalties(directions, moveAwayFromPlayerPenalty, moveAwayFromPlayerDiagonalPenalty) {
@@ -1897,7 +1935,7 @@ var $f = $f || {};
 
     $f.ENEMY_DATA = new Map([
         [ $f.ENEMY_TYPES.BAT, { maxHp: 30, attack: 20, defense: 1, countersArrows: true } ],
-        [ $f.ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, defense: 1, explodes: true } ],
+        [ $f.ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, defense: 1, explodes: true, avoidsArrows: 10 } ],
         [ $f.ENEMY_TYPES.AREA, { maxHp: 40, attack: 15, defense: 1, countersArea: true } ],
         [ $f.ENEMY_TYPES.FORMS, {
             maxHp: 50, attack: 10, defense: 1, hasSpecialMovement: true,
@@ -1906,8 +1944,8 @@ var $f = $f || {};
                 test2: { attack: 5, defense: 0.5 }
             }
         } ],
-        [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true } ],
-        [ $f.ENEMY_TYPES.AREA_ATTACKS, { maxHp: 40, attack: 15, defense: 1, areaAttacks: true } ],
+        [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true, avoidsArrows: -15 } ],
+        [ $f.ENEMY_TYPES.AREA_ATTACKS, { maxHp: 40, attack: 15, defense: 1, areaAttacks: true, avoidsArrows: 10 } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
@@ -2203,40 +2241,66 @@ var $f = $f || {};
     $f.enemyCanShootArrowAtPlayer = enemyEvent => {
         const player = $gamePlayer;
         const enemy = enemyEvent;
+        return canShootArrow(enemy, player, (x, y, direction) => $gameMap.isPassable(x, y, direction));
+    };
 
-        if (
-            player.x !== enemy.x && player.y !== enemy.y
-            && Math.abs(player.x - enemy.x) !== Math.abs(player.y - enemy.y)
-        ) {
+    function playerCanShootArrowAtEnemy(enemyEvent) {
+        const player = $gamePlayer;
+        const enemy = enemyEvent;
+        let arrowPierceLeft = $gameParty.numItems($dataItems[29]);
+        return canShootArrow(player, enemy, (x, y, direction) => {
+            if (!$gameMap.isPassable(x, y, direction)) {
+                return false;
+            }
+            const enemyPresent = $gameMap.eventsXy(x, y).some(event => !event._erased && event.event().meta.enemy);
+            if (enemyPresent) {
+                arrowPierceLeft--;
+                if (arrowPierceLeft < 0) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
+    /**
+     * 
+     * @param {{ x: number, y: number }} source 
+     * @param {{ x: number, y: number }} target 
+     * @param {(x: number, y: number, direction: number) => boolean} checkPassableFunction 
+     * @returns 
+     */
+    function canShootArrow(source, target, checkPassableFunction) {
+        if (!isInArrowSight(target, source)) {
             return false;
         }
 
         const directions = [];
-        if (enemy.x > player.x) {
+        if (source.x > target.x) {
             directions.push(4);
-        } else if (enemy.x < player.x) {
+        } else if (source.x < target.x) {
             directions.push(6);
         }
-        if (enemy.y > player.y) {
+        if (source.y > target.y) {
             directions.push(8);
-        } else if (enemy.y < player.y) {
+        } else if (source.y < target.y) {
             directions.push(2);
         }
 
         for (
-            let deltaX = Math.sign(player.x - enemy.x),
-                deltaY = Math.sign(player.y - enemy.y),
-                x = enemy.x,
-                y = enemy.y;
-            x !== player.x || y !== player.y;
+            let deltaX = Math.sign(target.x - source.x),
+                deltaY = Math.sign(target.y - source.y),
+                x = source.x,
+                y = source.y;
+            x !== target.x || y !== target.y;
             (x += deltaX), (y += deltaY)
         ) {
-            if (!directions.every(direction => $gameMap.isPassable(x, y, direction))) {
+            if (!directions.every(direction => checkPassableFunction(x, y, direction))) {
                 return false;
             }
         }
 
         return true;
-    };
+    }
 
 })();
