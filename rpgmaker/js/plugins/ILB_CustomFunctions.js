@@ -129,8 +129,16 @@ var $f = $f || {};
             event.setMoveSpeed(realMoveSpeed);
             const playerDistance = distance($gamePlayer, event);
             const ENEMY_ARROW_RANGE = 10;
+            const ENEMY_AREA_ATTACK_RANGE = 3;
 
-            if (enemyData.shootsArrows && playerDistance < ENEMY_ARROW_RANGE && $f.enemyCanShootArrowAtPlayer(event)) {
+            if (enemyData.areaAttacks && playerDistance <= ENEMY_AREA_ATTACK_RANGE) {
+                event.turnTowardPlayer();
+                event.requestAnimation(3);
+                const damage = $f.damageToPlayer(enemyData);
+                $gameParty.leader().gainHp(-damage);
+                $characterLabels.addDamageLabel($gamePlayer, damage);
+                $gamelog.add(`Player took ${damage} area damage!`);
+            } else if (enemyData.shootsArrows && playerDistance <= ENEMY_ARROW_RANGE && $f.enemyCanShootArrowAtPlayer(event)) {
                 event.turnTowardPlayer();
                 const arrow = $gameMap.events().find(event => event.event().meta.arrow);
                 arrow.copyPosition(event);
@@ -1879,7 +1887,8 @@ var $f = $f || {};
         EXPLODES: 'explodes',
         AREA: 'area',
         FORMS: 'forms',
-        ARCHER: 'archer'
+        ARCHER: 'archer',
+        AREA_ATTACKS: 'areaAttacks',
     });
     
     $f.BOSS_TYPES = Object.freeze({
@@ -1898,6 +1907,7 @@ var $f = $f || {};
             }
         } ],
         [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true } ],
+        [ $f.ENEMY_TYPES.AREA_ATTACKS, { maxHp: 40, attack: 15, defense: 1, areaAttacks: true } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
