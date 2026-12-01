@@ -2110,7 +2110,7 @@ var $f = $f || {};
     }
 
     $f.hitAllAdjacent = ({ x, y }) => {
-        const DAMAGE = 20;
+        const BASE_DAMAGE = 20;
 
         for (let hitY = y - 1; hitY <= y + 1; hitY++) {
             for (let hitX = x - 1; hitX <= x + 1; hitX++) {
@@ -2118,16 +2118,19 @@ var $f = $f || {};
                     continue;
                 }
                 if ($gamePlayer.x === hitX && $gamePlayer.y === hitY) {
-                    $gameParty.leader().gainHp(-DAMAGE);
-                    $characterLabels.addDamageLabel($gamePlayer, DAMAGE);
-                    $gamelog.add(`Player took ${DAMAGE} explosion damage!`);
+                    const damage = $f.damageToPlayer({ attack: BASE_DAMAGE });
+                    $gameParty.leader().gainHp(-damage);
+                    $characterLabels.addDamageLabel($gamePlayer, damage);
+                    $gamelog.add(`Player took ${damage} explosion damage!`);
                     continue;
                 }
                 const enemy = $gameMap.eventsXy(hitX, hitY).filter(event => !event._erased && event.quiz)?.[0];
                 if (enemy) {
-                    $f.enemyHit(enemy, DAMAGE);
-                    $characterLabels.addDamageLabel(enemy, DAMAGE);
-                    $gamelog.add(`Enemy took ${DAMAGE} explosion damage!`);
+                    const enemyData = $f.getEnemyData(enemy);
+                    const damage = damageCalculation(BASE_DAMAGE, enemyData.defense);
+                    $f.enemyHit(enemy, damage);
+                    $characterLabels.addDamageLabel(enemy, damage);
+                    $gamelog.add(`Enemy took ${damage} explosion damage!`);
                 }
             }
         }
