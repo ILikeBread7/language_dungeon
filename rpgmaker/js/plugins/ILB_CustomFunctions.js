@@ -134,10 +134,17 @@ var $f = $f || {};
             if (enemyData.areaAttacks && playerDistance <= ENEMY_AREA_ATTACK_RANGE) {
                 event.turnTowardPlayer();
                 event.requestAnimation(3);
-                const damage = $f.damageToPlayer(enemyData);
-                $gameParty.leader().gainHp(-damage);
-                $characterLabels.addDamageLabel($gamePlayer, damage);
-                $gamelog.add(`Player took ${damage} area damage!`);
+                if ($f.enemyHitLanded()) {
+                    $gamePlayer.requestAnimation(1);
+                    const damage = $f.damageToPlayer(enemyData);
+                    $gameParty.leader().gainHp(-damage);
+                    $characterLabels.addDamageLabel($gamePlayer, damage);
+                    $gamelog.add(`Player took ${damage} area damage!`);
+                } else {
+                    SoundManager.playMiss();
+                    $characterLabels.addDamageLabel($gamePlayer, 'Miss');
+                    $gamelog.add(`Player avoided enemy area attack!`);
+                }
             } else if (enemyData.shootsArrows && playerDistance <= ENEMY_ARROW_RANGE && $f.enemyCanShootArrowAtPlayer(event)) {
                 event.turnTowardPlayer();
                 const arrow = $gameMap.events().find(event => event.event().meta.arrow);
@@ -2302,5 +2309,7 @@ var $f = $f || {};
 
         return true;
     }
+
+    $f.enemyHitLanded = () => Math.random() > $f.chanceCalc(0.1, $gameParty.numItems($dataItems[13]));
 
 })();
