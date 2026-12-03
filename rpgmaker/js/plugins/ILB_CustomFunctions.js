@@ -1934,6 +1934,7 @@ var $f = $f || {};
         FORMS: 'forms',
         ARCHER: 'archer',
         AREA_ATTACKS: 'areaAttacks',
+        TELEPORTS: 'teleports'
     });
     
     $f.BOSS_TYPES = Object.freeze({
@@ -1953,6 +1954,7 @@ var $f = $f || {};
         } ],
         [ $f.ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true, avoidsArrows: -15 } ],
         [ $f.ENEMY_TYPES.AREA_ATTACKS, { maxHp: 40, attack: 15, defense: 1, areaAttacks: true, avoidsArrows: 10 } ],
+        [ $f.ENEMY_TYPES.TELEPORTS, { maxHp: 60, attack: 15, defense: 1, teleports: true } ],
 
         [ $f.BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
     ]);
@@ -2197,13 +2199,7 @@ var $f = $f || {};
     }
 
     $f.arrowCanPass = arrowEvent => {
-        const diagonal = arrowEvent._diagonal;
-        const directions = diagonal
-            ? [
-                ((diagonal === 1 || diagonal === 7) ? 4 : 6),
-                ((diagonal === 1 || diagonal === 3) ? 2 : 8)
-            ]
-            : [ arrowEvent.direction() ]
+        const directions = getDirections(arrowEvent);
         return directions.every(direction => $gameMap.isPassable(arrowEvent.x, arrowEvent.y, direction));
     };
 
@@ -2311,5 +2307,70 @@ var $f = $f || {};
     }
 
     $f.enemyHitLanded = () => Math.random() > $f.chanceCalc(0.1, $gameParty.numItems($dataItems[13]));
+
+    $f.teleportToPlayer = enemyEvent => {
+        const enemy = enemyEvent;
+        const player = $gamePlayer;
+        const playerDistance = distance(enemy, player);
+        if (playerDistance <= 1) {
+            return;
+        }
+
+        const tiles = generateAdjacentTiles(player);
+        tiles.forEach(tile => tile.distance = standardDistanceSquared(enemy, tile));
+        tiles.sort((tile1, tile2) => tile1.distance - tile2.distance);
+        const directions = getDirections(player);
+        const targetTile = tiles.find(tile =>
+            directions.every(direction =>
+                $gameMap.isPassable(tile.x, tile.y, direction)
+                && !$gameMap.eventsXy(tile.x, tile.y).some(event => !event._erased && event.event().meta.enemy)
+            )
+        );
+
+        if (!targetTile) {
+            return;
+        }
+
+        enemy.requestAnimation(119);
+        enemy.setPosition(targetTile.x, targetTile.y);
+    }
+
+    /**
+     * 
+     * @param {{ x: number, y: number }} tile1 
+     * @param {{ x: number, y: number }} tile2 
+     */
+    function standardDistanceSquared(tile1, tile2) {
+        const deltaX = tile1.x - tile2.x;
+        const deltaY = tile1.y - tile2.y;
+        return deltaX * deltaX + deltaY * deltaY;
+    }
+
+    /**
+     * 
+     * @param {{ x: number, y: number }} tile 
+     */
+    function generateAdjacentTiles(tile) {
+        const tiles = [];
+        for (let x = tile.x - 1; x <= tile.x + 1; x++) {
+            for (let y = tile.y - 1; y <= tile.y + 1; y++) {
+                if (x === tile.x && y === tile.y) {
+                    continue;
+                }
+                tiles.push({ x, y });
+            }
+        }
+        return tiles;
+    }
+
+    function getDirections(event) {
+        const diagonal = event._diagonal;
+        return diagonal
+            ? [
+                ((diagonal === 1 || diagonal === 7) ? 4 : 6),
+                ((diagonal === 1 || diagonal === 3) ? 2 : 8)
+            ]
+            : [ event.direction() ];
+    }
 
 })();
