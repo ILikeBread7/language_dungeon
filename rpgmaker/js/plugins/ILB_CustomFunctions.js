@@ -1978,7 +1978,7 @@ var $f = $f || {};
 
     function getRandomEnemyTypeWithData() {
         const types = Object.values($f.ENEMY_TYPES);
-        const randomType = types[6]//types[Math.floor(Math.random() * types.length)];
+        const randomType = types[Math.floor(Math.random() * types.length)];
         return getEnemyTypeWithData(randomType);
     }
 
