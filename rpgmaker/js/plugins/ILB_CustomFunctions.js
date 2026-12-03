@@ -1979,7 +1979,7 @@ var $f = $f || {};
 
     function getRandomEnemyTypeWithData() {
         const types = Object.values($f.ENEMY_TYPES);
-        const randomType = types[Math.floor(Math.random() * types.length)];
+        const randomType = types[4]//types[Math.floor(Math.random() * types.length)];
         return getEnemyTypeWithData(randomType);
     }
 
@@ -2200,7 +2200,7 @@ var $f = $f || {};
     }
 
     $f.arrowCanPass = arrowEvent => {
-        return isPassable(arrowEvent, arrowEvent.x, arrowEvent.y);
+        return isPassable(arrowEvent.x, arrowEvent.y, getRealEventDirection(arrowEvent));
     };
 
     /**
@@ -2246,15 +2246,15 @@ var $f = $f || {};
         const enemy = enemyEvent;
         return canShootArrow(player, enemy);
     }
-    $f.enemyCanShootArrowAtPlayer = playerCanShootArrowAtEnemy;
+
+    $f.enemyCanShootArrowAtPlayer = (enemyEvent) => {
+        const player = $gamePlayer;
+        const enemy = enemyEvent;
+        const direction = getRelativeDirection(enemy, player);
+        return canShootArrow(enemy, player, direction);
+    };
     
-    /**
-     * 
-     * @param {{ x: number, y: number }} source 
-     * @param {{ x: number, y: number }} target 
-     * @returns 
-     */
-    function canShootArrow(source, target) {
+    function canShootArrow(source, target, direction = getRealEventDirection(source)) {
         if (!isInArrowSight(target, source)) {
             return false;
         }
@@ -2267,7 +2267,7 @@ var $f = $f || {};
             x !== target.x || y !== target.y;
             (x += deltaX), (y += deltaY)
         ) {
-            if (!isPassable(source, target.x, target.y)) {
+            if (!isPassable(x, y, direction)) {
                 return false;
             }
         }
@@ -2290,7 +2290,7 @@ var $f = $f || {};
         tiles.sort((tile1, tile2) => tile1.distance - tile2.distance);
         const targetTile = tiles.find(tile => {
             const playerToTileDirection = getRelativeDirection(player, tile);
-            return isPassable(player, tile.x, tile.y, playerToTileDirection)
+            return isPassable(tile.x, tile.y, playerToTileDirection)
                 && !$gameMap.eventsXy(tile.x, tile.y).some(event => !event._erased && event.event().meta.enemy)
         });
 
@@ -2330,7 +2330,7 @@ var $f = $f || {};
         return tiles;
     }
 
-    function isPassable(event, x, y, direction = event._diagonal || event.direction()) {
+    function isPassable(x, y, direction) {
         if (direction % 2 === 0) {  // is regular (non-diagonal) direction
             return $gameMap.isPassable(x, y, direction);
         }
@@ -2360,6 +2360,10 @@ var $f = $f || {};
         } else {
             return deltaY >= 1 ? 9 : 3;
         }
+    }
+
+    function getRealEventDirection(event) {
+        return event._diagonal || event.direction();
     }
 
 })();
