@@ -226,7 +226,7 @@ var $f = $f || {};
 
         directions[enemy.reverseDir(getActualDirection(enemy))] -= reverseDirectionPenalty;
         
-        if (enemyData.avoidsArrows !== undefined) {
+        if ((enemyData.avoidsArrows ?? false) !== false) {
             const arrowLinePenalty = enemyData.avoidsArrows;
             if (playerCanShootArrowAtEnemy({ x: enemy.x + 1, y: enemy.y })) {
                 directions[6] -= arrowLinePenalty;
