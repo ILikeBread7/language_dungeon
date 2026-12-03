@@ -2240,46 +2240,22 @@ var $f = $f || {};
 
     $f.applyPoisonDamage = applyPoisonDamage;
 
-    $f.enemyCanShootArrowAtPlayer = enemyEvent => {
-        const player = $gamePlayer;
-        const enemy = enemyEvent;
-        return canShootArrow(enemy, player, (x, y, direction) => $gameMap.isPassable(x, y, direction));
-    };
-
     function playerCanShootArrowAtEnemy(enemyEvent) {
         const player = $gamePlayer;
         const enemy = enemyEvent;
-        let arrowPierceLeft = $gameParty.numItems($dataItems[29]);
-        return canShootArrow(player, enemy, (x, y, direction) => {
-            if (!$gameMap.isPassable(x, y, direction)) {
-                return false;
-            }
-            return true;
-        });
+        return canShootArrow(player, enemy);
     }
-
+    $f.enemyCanShootArrowAtPlayer = playerCanShootArrowAtEnemy;
+    
     /**
      * 
      * @param {{ x: number, y: number }} source 
      * @param {{ x: number, y: number }} target 
-     * @param {(x: number, y: number, direction: number) => boolean} checkPassableFunction 
      * @returns 
      */
-    function canShootArrow(source, target, checkPassableFunction) {
+    function canShootArrow(source, target) {
         if (!isInArrowSight(target, source)) {
             return false;
-        }
-
-        const directions = [];
-        if (source.x > target.x) {
-            directions.push(4);
-        } else if (source.x < target.x) {
-            directions.push(6);
-        }
-        if (source.y > target.y) {
-            directions.push(8);
-        } else if (source.y < target.y) {
-            directions.push(2);
         }
 
         for (
@@ -2290,7 +2266,7 @@ var $f = $f || {};
             x !== target.x || y !== target.y;
             (x += deltaX), (y += deltaY)
         ) {
-            if (!directions.every(direction => checkPassableFunction(x, y, direction))) {
+            if (!isPassable(source, target.x, target.y)) {
                 return false;
             }
         }
