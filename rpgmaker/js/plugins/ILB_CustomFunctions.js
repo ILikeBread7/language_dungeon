@@ -1978,7 +1978,7 @@ var $f = $f || {};
 
     function getRandomEnemyTypeWithData() {
         const types = Object.values($f.ENEMY_TYPES);
-        const randomType = types[Math.floor(Math.random() * types.length)];
+        const randomType = types[6]//types[Math.floor(Math.random() * types.length)];
         return getEnemyTypeWithData(randomType);
     }
 
@@ -2199,8 +2199,7 @@ var $f = $f || {};
     }
 
     $f.arrowCanPass = arrowEvent => {
-        const directions = getDirections(arrowEvent);
-        return directions.every(direction => $gameMap.isPassable(arrowEvent.x, arrowEvent.y, direction));
+        return isPassable(arrowEvent, arrowEvent.x, arrowEvent.y);
     };
 
     /**
@@ -2319,13 +2318,11 @@ var $f = $f || {};
         const tiles = generateAdjacentTiles(player);
         tiles.forEach(tile => tile.distance = standardDistanceSquared(enemy, tile));
         tiles.sort((tile1, tile2) => tile1.distance - tile2.distance);
-        const directions = getDirections(player);
-        const targetTile = tiles.find(tile =>
-            directions.every(direction =>
-                $gameMap.isPassable(tile.x, tile.y, direction)
+        const targetTile = tiles.find(tile => {
+            const playerToTileDirection = getRelativeDirection(player, tile);
+            return isPassable(player, tile.x, tile.y, playerToTileDirection)
                 && !$gameMap.eventsXy(tile.x, tile.y).some(event => !event._erased && event.event().meta.enemy)
-            )
-        );
+        });
 
         if (!targetTile) {
             return;
@@ -2363,14 +2360,36 @@ var $f = $f || {};
         return tiles;
     }
 
-    function getDirections(event) {
-        const diagonal = event._diagonal;
-        return diagonal
-            ? [
-                ((diagonal === 1 || diagonal === 7) ? 4 : 6),
-                ((diagonal === 1 || diagonal === 3) ? 2 : 8)
-            ]
-            : [ event.direction() ];
+    function isPassable(event, x, y, direction = event._diagonal || event.direction()) {
+        if (direction % 2 === 0) {  // is regular (non-diagonal) direction
+            return $gameMap.isPassable(x, y, direction);
+        }
+
+        const horz = ((direction === 1 || direction === 7) ? 4 : 6);
+        const vert = ((direction === 1 || direction === 3) ? 2 : 8);
+        const newX = $gameMap.roundXWithDirection(x, horz);
+        const newY = $gameMap.roundYWithDirection(y, vert);
+
+        return $gameMap.isPassable(x, y, horz)
+            && $gameMap.isPassable(x, y, vert)
+            && $gameMap.isPassable(x, newY, horz)
+            && $gameMap.isPassable(newX, y, vert);
+    }
+
+    function getRelativeDirection(tile1, tile2) {
+        const deltaX = tile1.x - tile2.x;
+        const deltaY = tile1.y - tile2.y;
+        if (deltaX === 0) {
+            return deltaY >= 1 ? 8 : 2;
+        }
+        if (deltaY === 0) {
+            return deltaX >= 1 ? 4 : 6;
+        }
+        if (deltaX >= 1) {
+            return deltaY >= 1 ? 7 : 1;
+        } else {
+            return deltaY >= 1 ? 9 : 3;
+        }
     }
 
 })();
