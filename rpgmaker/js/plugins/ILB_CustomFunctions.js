@@ -2254,13 +2254,6 @@ var $f = $f || {};
             if (!$gameMap.isPassable(x, y, direction)) {
                 return false;
             }
-            const enemyPresent = $gameMap.eventsXy(x, y).some(event => !event._erased && event.event().meta.enemy);
-            if (enemyPresent) {
-                arrowPierceLeft--;
-                if (arrowPierceLeft < 0) {
-                    return false;
-                }
-            }
             return true;
         });
     }
