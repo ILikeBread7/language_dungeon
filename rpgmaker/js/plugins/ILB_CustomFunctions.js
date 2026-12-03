@@ -1805,10 +1805,11 @@ var $f = $f || {};
         if (item.itypeId === 2) {   // 2 = Key item
             return 0;
         }
+        const amount = $gameParty.numItems($dataItems[item.id]);
         if (item.meta.multiple) {
-            return 1;
+            return Math.ceil(amount / Number(item.meta.multiple));
         }
-        return $gameParty.numItems($dataItems[item.id]);
+        return amount;
     }
 
     $f.isBagFull = () => {

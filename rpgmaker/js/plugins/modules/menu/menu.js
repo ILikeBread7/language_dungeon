@@ -410,6 +410,7 @@ Scene_Item.prototype.start = function() {
 function createItemChoices() {
     const ICON_COLUMNS = 16;
 
+    const bagItemsCount = $f.calculateBagItemsCount();
     return getItems().map(item => {
         const iconIndex = item.iconIndex;
         const iconX = iconIndex % ICON_COLUMNS;
@@ -442,23 +443,41 @@ function createItemChoices() {
             }
         }
 
+        const currentAmount = $gameParty.numItems($dataItems[item.id]);
+        const maxPickUpAmount = findMaxPickUpableAmount(itemData, currentAmount, bagItemsCount);
+        const multiple = Number(itemData.meta.multiple || 1);
         return {
             text: `<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div> ${text}`,
             explanation: item.description,
             id: item.id,
             amount,
             maxAmount: sceneItemType === SCENE_ITEM_TYPES.ITEMS
-                ? amount
-                : Math.min(amount, maxAmount - partyAmount),
+                ? Math.min(amount, (amount % multiple) || multiple)
+                : Math.min(amount, maxPickUpAmount),
             cssClass: isRegisteredItem ? 'registered-item' : '',
             consumable: itemData.consumable,
             multiple: itemData.meta.multiple,
             canUse,
             canRegister: () => canUse() && sceneItemType !== SCENE_ITEM_TYPES.FLOOR,
             canPickUp: () => !isItemSwap && sceneItemType === SCENE_ITEM_TYPES.FLOOR,
-            enabledPickUp: () => !hasFullAmount && (!$f.isBagFull() || (itemData.meta.multiple && $gameParty.hasItem(itemData))),
+            enabledPickUp: () => !hasFullAmount && (!$f.isBagFull() || (itemData.meta.multiple && (partyAmount % Number(itemData.meta.multiple) > 0))),
             canDrop: () => !isItemSwap && sceneItemType === SCENE_ITEM_TYPES.ITEMS && !!item.meta.item,
-            canSwap: () => !!item.meta.item && (isItemSwap || $f.isFloorItem()) && (sceneItemType === SCENE_ITEM_TYPES.ITEMS || !hasFullAmount)
+            canSwap: () => {
+                if (!item.meta.item) {
+                    return false;
+                }
+                if ((isItemSwap || $f.isFloorItem()) && (sceneItemType === SCENE_ITEM_TYPES.ITEMS || !hasFullAmount)) {
+                    if (isItemSwap) {
+                        if (sceneItemType === SCENE_ITEM_TYPES.ITEMS) {
+                            return swapItems.floorItemId !== item.id;
+                        } else {
+                            return swapItems.bagItemId !== item.id;
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
         }
     });
 }
@@ -549,26 +568,8 @@ function createItemsMenuEventListeners() {
         
         if (isItemSwap) {
             goBackFromItemsMenu();
-            if (swapItems.bagItemId === swapItems.floorItemId) {
-                const itemId = swapItems.bagItemId;
-                const itemData = $dataItems[itemId];
-                if (itemData.meta.multiple) {
-                    const bagItemAmount = $gameParty.numItems(itemData);
-                    const floorItemEvent = $gameMap.eventsXy($gamePlayer.x, $gamePlayer.y)
-                        .findLast(event => floorItemFilter(event, itemData));
-                    const floorItemAmount = floorItemEvent.itemAmount;
-                    $gameParty.gainItem(itemData, floorItemAmount - bagItemAmount);
-                    floorItemEvent.itemAmount += bagItemAmount - floorItemAmount;
-                    if (floorItemAmount > bagItemAmount) {
-                        addItemPickUpLog(itemData.name, floorItemAmount - bagItemAmount);
-                    } else if (floorItemAmount < bagItemAmount) {
-                        addItemDropLog(itemData.name, bagItemAmount - floorItemAmount);
-                    }
-                }
-            } else {
-                dropItem(swapItems.bagItemId);
-                pickUpItem(swapItems.floorItemId);
-            }
+            dropItem(swapItems.bagItemId);
+            pickUpItem(swapItems.floorItemId);
             moveEnemies();
             return;
         }
@@ -595,10 +596,10 @@ function createItemsMenuEventListeners() {
 function dropItem(itemId) {
     mapStartActions.push(() => {
         const itemData = $dataItems[itemId];
-        const itemAmount = itemData?.meta?.multiple
-            ? $gameParty.numItems(itemData)
+        const multiple = Number(itemData.meta.multiple);
+        const itemAmount = multiple
+            ? (($gameParty.numItems(itemData) % multiple) || multiple)
             : 1;
-
         $f.placeItemEvent($gamePlayer.x, $gamePlayer.y, itemData?.meta?.item, itemAmount);
         $gameParty.loseItem(itemData, itemAmount);
         addItemDropLog(itemData.name, itemAmount);
@@ -618,14 +619,15 @@ function pickUpItem(itemId) {
             : [ floorEvents.findLast(filterFunction) ];
 
         const currentAmount = $gameParty.numItems(itemData);
-        const maxAmount = $gameParty.maxItems(itemData);
+        const maxPickUpAmount = findMaxPickUpableAmount(itemData, currentAmount);
+
         let totalPickUpAmount = 0;
         for (const itemEvent of itemEvents) {
             const itemAmount = (itemEvent.itemAmount || 1);
-            const newAmount = currentAmount + totalPickUpAmount + itemAmount;
+            const newPickUpAmount = totalPickUpAmount + itemAmount;
             
-            if (newAmount > maxAmount) {
-                const pickUpAmount = maxAmount - (currentAmount + totalPickUpAmount);
+            if (newPickUpAmount > maxPickUpAmount) {
+                const pickUpAmount = maxPickUpAmount - totalPickUpAmount;
                 totalPickUpAmount += pickUpAmount;
                 itemEvent.itemAmount -= pickUpAmount;
                 break;
@@ -637,6 +639,22 @@ function pickUpItem(itemId) {
         $gameParty.gainItem(itemData, totalPickUpAmount);
         addItemPickUpLog(itemData.name, totalPickUpAmount);
     });
+}
+
+function findMaxPickUpableAmount(itemData, currentAmount, bagItemsCount) {
+    let maxPickUpAmount = 1;
+    if (itemData.meta.multiple) {
+        const multiple = Number(itemData.meta.multiple);
+        maxPickUpAmount = multiple;
+
+        bagItemsCount ??= $f.calculateBagItemsCount();
+        const bagLimit = $f.getBagLimit();
+        const isBagFull = bagItemsCount >= bagLimit;
+        if (isBagFull) {
+            maxPickUpAmount -= (currentAmount % multiple);
+        }
+    }
+    return maxPickUpAmount;
 }
 
 function addItemPickUpLog(name, amount) {

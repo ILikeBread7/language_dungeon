@@ -41,6 +41,7 @@ export class ItemUseDialogComponent extends BaseComponent {
             .map(choice => {
                 if (
                     choice.id === ITEM_DIALOG_CHOICES.CANCEL.id
+                    || choice.id === ITEM_DIALOG_CHOICES.REGISTER.id
                     || (itemInfo.amount === 1)
                 ) {
                     return choice;
