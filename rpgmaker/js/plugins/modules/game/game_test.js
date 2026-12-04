@@ -2,6 +2,7 @@ import { FullGamelogComponent } from '../common/components/full_gamelog_componen
 import { GamelogComponent } from '../common/components/gamelog_component.js';
 import { DungeonHudComponent } from './components/dungeon_hud.js';
 import { QuizComponent } from './components/quiz.js';
+import { WaitHelpComponent } from './components/wait_help.js';
 
 // DungeonHudComponent.register();
 // const hud = new DungeonHudComponent();
@@ -43,34 +44,43 @@ import { QuizComponent } from './components/quiz.js';
 
 // setInterval(() => fullLog.fullGamelogComponentScrollUp())
 
-QuizComponent.register();
-const quiz = new QuizComponent();
-document.body.appendChild(quiz);
+// QuizComponent.register();
+// const quiz = new QuizComponent();
+// document.body.appendChild(quiz);
 
-quiz.quizComponentStart({
-    question: 'Test question',
-    answers: [
-        'Answer 1',
-        'Answer 2',
-        'Answer 3',
-        'Answer 4'
-    ],
-    exampleSentence: 'Text example sentence',
-    // criticalTimer: 0.54
-}).then(result => console.log(result));
+// quiz.quizComponentStart({
+//     question: 'Test question',
+//     answers: [
+//         'Answer 1',
+//         'Answer 2',
+//         'Answer 3',
+//         'Answer 4'
+//     ],
+//     exampleSentence: 'Text example sentence',
+//     // criticalTimer: 0.54
+// }).then(result => console.log(result));
 
-// quiz.quizComponentSelectDown();
-// quiz.quizComponentConfirm();
+// // quiz.quizComponentSelectDown();
+// // quiz.quizComponentConfirm();
 
-let criticalTimer = 1;
-function updateTimer() {
-    quiz.quizComponentUpdateCriticalTimer(criticalTimer);
-    if (criticalTimer <= 0) {
-        return;
-    }
+// let criticalTimer = 1;
+// function updateTimer() {
+//     quiz.quizComponentUpdateCriticalTimer(criticalTimer);
+//     if (criticalTimer <= 0) {
+//         return;
+//     }
 
-    setTimeout(updateTimer, 50 / 3);
-    criticalTimer -= 0.005;
-}
+//     setTimeout(updateTimer, 50 / 3);
+//     criticalTimer -= 0.005;
+// }
 
-updateTimer();
+// updateTimer();
+
+WaitHelpComponent.register();
+const wait = new WaitHelpComponent();
+document.body.appendChild(wait);
+
+wait.waitHelpComponentSetContent([
+    { key: 'Z', html: 'Wait'},
+    { key: 'X', html: 'Attack'}
+]);

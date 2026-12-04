@@ -109,5 +109,37 @@
             transform: translateY(33%);
         }
     }
+
+    wait-help-component {
+        & .wait-part {
+            --size: 4em;
+
+            position: relative;
+            display: inline-block;
+            background: yellowgreen;
+            width: var(--size);
+            height: var(--size);
+            border-radius: var(--size);
+            border: 0px solid;
+
+            &:not(:last-of-type) {
+                margin-right:0.5em;
+            }
+
+            & .wait-html {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+            & .wait-key {
+                position: absolute;
+                bottom: 0px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    }
 </style>
 <script type="module" src="game_test.js"></script>
