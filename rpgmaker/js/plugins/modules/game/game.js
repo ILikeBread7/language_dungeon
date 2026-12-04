@@ -2,6 +2,7 @@ import { FullGamelogComponent } from '../common/components/full_gamelog_componen
 import { GamelogComponent } from '../common/components/gamelog_component.js';
 import { HideableOpenable } from '../common/helpers/hideable_openable.js';
 import { DungeonHudComponent } from './components/dungeon_hud.js';
+import { WaitHelpComponent } from './components/wait_help.js';
 
 /**
  * @type {HideableOpenable<DungeonHudComponent>}
@@ -17,6 +18,11 @@ let gamelog;
  * @type {HideableOpenable<FullGamelogComponent>}
  */
 export let fullGamelog;
+
+/**
+ * @type {WaitHelpComponent}
+ */
+let waitHelp;
 
 /**
  * 
@@ -68,6 +74,34 @@ export function initializeGame(container = document.body) {
     FullGamelogComponent.register();
     fullGamelog = new HideableOpenable(new FullGamelogComponent());
     container.appendChild(fullGamelog.topElement);
+
+    const HIDDEN_CSS_CLASS = 'hidden';
+    WaitHelpComponent.register();
+    waitHelp = new WaitHelpComponent();
+    window.$waitHelp = {
+        show() {
+            let itemHtml = 'Register';
+            const itemId = $nv.registeredItemId;
+            if (itemId) {
+                const item = $dataItems[itemId];
+                const iconIndex = item.iconIndex;
+                const ICON_COLUMNS = 16;
+                const iconX = iconIndex % ICON_COLUMNS;
+                const iconY = Math.floor(iconIndex / ICON_COLUMNS);
+                itemHtml = `<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div>`;
+            }
+            waitHelp.waitHelpComponentSetContent([
+                { key: 'Z', html: itemHtml },
+                { key: 'X', html: 'Wait' }
+            ]);
+            waitHelp.classList.remove(HIDDEN_CSS_CLASS);
+        },
+        hide() {
+            waitHelp.classList.add(HIDDEN_CSS_CLASS);
+        }
+    };
+    window.$waitHelp.hide();
+    container.appendChild(waitHelp);
 }
 
 const _Game_Actor_setHp = Game_Actor.prototype.setHp;

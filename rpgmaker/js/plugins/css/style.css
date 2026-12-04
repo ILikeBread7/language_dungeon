@@ -404,3 +404,20 @@ hideable-component:has(quiz-component) {
         content: 'Items: ';
     }
 }
+
+wait-help-component {
+    position: absolute;
+    bottom: 0px;
+    transition: transform 0.5s;
+
+    &.hidden {
+        transform: translateY(100%);
+    }
+
+    & .wait-part {
+        background: hsla(88, 100%, 50%, 0.8);
+        &:not(:last-of-type) {
+            margin-right:0.5em;
+        }
+    }
+}
