@@ -1,6 +1,7 @@
 import { FullGamelogComponent } from '../common/components/full_gamelog_component.js';
 import { GamelogComponent } from '../common/components/gamelog_component.js';
 import { DungeonHudComponent } from './components/dungeon_hud.js';
+import { NotificationBoxComponent } from './components/notification_box.js';
 import { QuizComponent } from './components/quiz.js';
 import { WaitHelpComponent } from './components/wait_help.js';
 
@@ -76,11 +77,30 @@ import { WaitHelpComponent } from './components/wait_help.js';
 
 // updateTimer();
 
-WaitHelpComponent.register();
-const wait = new WaitHelpComponent();
-document.body.appendChild(wait);
+// WaitHelpComponent.register();
+// const wait = new WaitHelpComponent();
+// document.body.appendChild(wait);
 
-wait.waitHelpComponentSetContent([
-    { key: 'Z', html: 'Wait'},
-    { key: 'X', html: 'Attack'}
-]);
+// wait.waitHelpComponentSetContent([
+//     { key: 'Z', html: 'Wait'},
+//     { key: 'X', html: 'Attack'}
+// ]);
+
+NotificationBoxComponent.register();
+const notification = new NotificationBoxComponent();
+document.body.appendChild(notification);
+
+notification.notificationBoxComponentSetContent(/*html*/`
+    Word: Level
+    <span class="level-container">
+        <div class="old-level">5</div>
+        <div class="new-level">6</div>
+    </span>
+    <br>
+    G:
+    <div class="gold">
+        <span class="old-gold">456</span>
+        <span class="new-gold">579</span>
+        <span class="plus-gold">123</span>
+    </div>
+`);

@@ -141,5 +141,74 @@
             }
         }
     }
+
+    notification-box-component {
+        position: absolute;
+        left: 0px;
+        top: 0px;
+        background: aquamarine;
+
+        & .level-container {
+            display: inline-block;
+            overflow: hidden;
+            height: 1lh;
+            vertical-align: text-top;
+
+            & .old-level {
+                transition: margin-top 0.5s 0.5s;
+                margin-top: -1lh;
+
+                @starting-style {
+                    margin-top: 0px;
+                }
+            }
+        }
+
+        & .plus-gold {
+            
+            &::before {
+                content: '+';
+            }
+        }
+
+        & .gold {
+            position: relative;
+            display: inline-block;
+            vertical-align: text-top;
+
+            & > * {
+                transition: opacity 0.5s 0.5s;
+            }
+            
+            & .old-gold {
+                position: absolute;
+                opacity: 0;
+                @starting-style {
+                    opacity: 1;
+                }
+            }
+
+            & .new-gold {
+                opacity: 1;
+                @starting-style {
+                    opacity: 0;
+                }
+            }
+
+            & .plus-gold {
+                display: inline-block;
+                transition:
+                    transform 0.5s 0.5s,
+                    opacity 0.5s 0.5s;
+                opacity: 0;
+                transform: translateX(-100%);
+
+                @starting-style {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+        }
+    }
 </style>
 <script type="module" src="game_test.js"></script>
