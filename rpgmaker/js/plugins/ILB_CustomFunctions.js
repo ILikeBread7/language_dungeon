@@ -1462,6 +1462,12 @@ var $f = $f || {};
                 $f.placeItemEvent(enemyEvent.x, enemyEvent.y, dropItemData.item, randomDropAmount(dropItemData));
             }
             $gameMap.eraseEvent(enemyEvent.eventId());
+            if (!isCorrectAnswer) {
+                const quiz = enemyEvent.quiz;
+                const question = quiz.question;
+                const answer = quiz.answers[quiz.correct];
+                $correctAnswer.show(question, answer);
+            }
         } else if (isCorrectAnswer) {
             if (!$ns.arrowHit && !$ns.areaAttack) {
                 const stunItemsNumber = $gameParty.numItems($dataItems[18]);

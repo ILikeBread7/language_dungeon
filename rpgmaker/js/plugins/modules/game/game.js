@@ -31,6 +31,11 @@ let waitHelp;
 let expGoldNotification;
 
 /**
+ * @type {NotificationBoxComponent}
+ */
+let correctAnswerNotification;
+
+/**
  * 
  * @param {HTMLElement} [container] 
  */
@@ -109,6 +114,8 @@ export function initializeGame(container = document.body) {
     window.$waitHelp.hide();
     container.appendChild(waitHelp);
 
+    const NOTIFICATION_DURATION = 3000;
+
     let expGoldNotificationHideTimeout;
     NotificationBoxComponent.register();
     expGoldNotification = new NotificationBoxComponent();
@@ -136,7 +143,34 @@ export function initializeGame(container = document.body) {
             expGoldNotificationHideTimeout = setTimeout(() => {
                 expGoldNotification.classList.add(HIDDEN_CSS_CLASS);
                 expGoldNotificationHideTimeout = null;
-            }, 5000);
+            }, NOTIFICATION_DURATION);
+        }
+    };
+
+    const MOVE_AWAY_CSS_CLASS = 'move-away';
+    let correctAnswerNotificationHideTimeout;
+    NotificationBoxComponent.register();
+    correctAnswerNotification = new NotificationBoxComponent();
+    correctAnswerNotification.classList.add('correct-answer', HIDDEN_CSS_CLASS);
+    container.appendChild(correctAnswerNotification);
+    window.$correctAnswer = {
+        show(word, answer) {
+            correctAnswerNotification.notificationBoxComponentSetContent(/*html*/`
+                <span class="word">${word}</span>
+                <br>
+                <span class="answer">${answer}</span>
+            `);
+            correctAnswerNotification.classList.remove(HIDDEN_CSS_CLASS, MOVE_AWAY_CSS_CLASS);
+            if (correctAnswerNotificationHideTimeout) {
+                clearTimeout(correctAnswerNotificationHideTimeout);
+            }
+            correctAnswerNotificationHideTimeout = setTimeout(() => {
+                correctAnswerNotification.classList.add(HIDDEN_CSS_CLASS);
+                correctAnswerNotificationHideTimeout = null;
+            }, NOTIFICATION_DURATION);
+        },
+        moveAway() {
+            correctAnswerNotification.classList.add(MOVE_AWAY_CSS_CLASS);
         }
     };
 }
