@@ -1438,6 +1438,15 @@ var $f = $f || {};
         if (isCorrectAnswer) {
             if (enemyEvent.quiz.answeredWrong.length === 0) {
                 $f.rememberProgress(enemyEvent.quiz.question, quizLevel, true);
+                const level = (goodAnswers.get(enemyEvent.quiz.question) || [ 0 ])[0];
+                const goldGained = 100 * (2 ** (level - 1));
+                $expGold.show(
+                    enemyEvent.quiz.question,
+                    level,
+                    $gameParty.gold(),
+                    goldGained
+                );
+                $gameParty.gainGold(goldGained);
             } else {
                 enemyEvent.quiz.answeredWrong = [];
             }

@@ -2,6 +2,7 @@ import { FullGamelogComponent } from '../common/components/full_gamelog_componen
 import { GamelogComponent } from '../common/components/gamelog_component.js';
 import { HideableOpenable } from '../common/helpers/hideable_openable.js';
 import { DungeonHudComponent } from './components/dungeon_hud.js';
+import { NotificationBoxComponent } from './components/notification_box.js';
 import { WaitHelpComponent } from './components/wait_help.js';
 
 /**
@@ -23,6 +24,11 @@ export let fullGamelog;
  * @type {WaitHelpComponent}
  */
 let waitHelp;
+
+/**
+ * @type {NotificationBoxComponent}
+ */
+let expGoldNotification;
 
 /**
  * 
@@ -102,6 +108,37 @@ export function initializeGame(container = document.body) {
     };
     window.$waitHelp.hide();
     container.appendChild(waitHelp);
+
+    let expGoldNotificationHideTimeout;
+    NotificationBoxComponent.register();
+    expGoldNotification = new NotificationBoxComponent();
+    expGoldNotification.classList.add('exp-gold', HIDDEN_CSS_CLASS);
+    container.appendChild(expGoldNotification);
+    window.$expGold = {
+        show(word, level, gold, plusGold) {
+            expGoldNotification.notificationBoxComponentSetContent(/*html*/`
+                ${word}: Level
+                <span class="level-container">
+                    <div class="old-level">${level}</div>
+                    <div class="new-level">${level + 1}</div>
+                </span>
+                <br>
+                <div class="gold">
+                    <span class="old-gold">${gold}</span>
+                    <span class="new-gold">${gold + plusGold}</span>
+                    <span class="plus-gold">${plusGold}</span>
+                </div>
+            `);
+            expGoldNotification.classList.remove(HIDDEN_CSS_CLASS);
+            if (expGoldNotificationHideTimeout) {
+                clearTimeout(expGoldNotificationHideTimeout);
+            }
+            expGoldNotificationHideTimeout = setTimeout(() => {
+                expGoldNotification.classList.add(HIDDEN_CSS_CLASS);
+                expGoldNotificationHideTimeout = null;
+            }, 5000);
+        }
+    };
 }
 
 const _Game_Actor_setHp = Game_Actor.prototype.setHp;

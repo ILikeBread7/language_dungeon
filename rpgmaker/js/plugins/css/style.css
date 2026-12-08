@@ -390,13 +390,13 @@ hideable-component:has(quiz-component) {
     text-align: center;
 }
 
-.gold {
+items-menu-component .gold {
     margin-left: 1em;
+}
 
-    &::before {
-        content: 'G: ';
-        color: gold;
-    }
+.gold::before {
+    content: 'G: ';
+    color: gold;
 }
 
 .bag-items {
@@ -418,6 +418,79 @@ wait-help-component {
         background: hsla(88, 100%, 50%, 0.8);
         &:not(:last-of-type) {
             margin-right:0.5em;
+        }
+    }
+}
+
+notification-box-component.exp-gold {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    transition: transform 0.5s;
+    background: hsla(88, 100%, 50%, 0.8);
+
+    --sub-transition-delay: 1s;
+
+    &.hidden {
+        transform: translateY(-100%);
+    }
+
+    & .level-container {
+        display: inline-block;
+        overflow: hidden;
+        height: 1lh;
+        vertical-align: text-top;
+
+        & .old-level {
+            transition: margin-top 0.5s var(--sub-transition-delay);
+            margin-top: -1lh;
+
+            @starting-style {
+                margin-top: 0px;
+            }
+        }
+    }
+
+    & .plus-gold::before {
+        content: '+';
+    }
+
+    & .gold {
+        position: relative;
+        display: inline-block;
+        vertical-align: text-top;
+
+        & > * {
+            transition: opacity 0.5s var(--sub-transition-delay);
+        }
+        
+        & .old-gold {
+            position: absolute;
+            opacity: 0;
+            @starting-style {
+                opacity: 1;
+            }
+        }
+
+        & .new-gold {
+            opacity: 1;
+            @starting-style {
+                opacity: 0;
+            }
+        }
+
+        & .plus-gold {
+            display: inline-block;
+            transition:
+                transform 0.5s var(--sub-transition-delay),
+                opacity 0.5s var(--sub-transition-delay);
+            opacity: 0;
+            transform: translateX(-100%);
+
+            @starting-style {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
     }
 }
