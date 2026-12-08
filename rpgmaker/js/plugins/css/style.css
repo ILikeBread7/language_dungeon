@@ -506,6 +506,7 @@ notification-box-component.correct-answer {
     transform: translateY(-50%);
     transition: opacity 0.5s;
     pointer-events: none;
+    z-index: -1;
 
     &.hidden {
         opacity: 0;
@@ -514,7 +515,9 @@ notification-box-component.correct-answer {
     &.move-away {
         transform: initial;
         top: 0%;
-        transition: top 0.5s;
+        transition:
+            top 0.5s,
+            opacity 0.5s;
     }
 
     & .word {
