@@ -147,7 +147,6 @@ export function initializeGame(container = document.body) {
         }
     };
 
-    const MOVE_AWAY_CSS_CLASS = 'move-away';
     let correctAnswerNotificationHideTimeout;
     NotificationBoxComponent.register();
     correctAnswerNotification = new NotificationBoxComponent();
@@ -160,7 +159,7 @@ export function initializeGame(container = document.body) {
                 <br>
                 <span class="answer">${answer}</span>
             `);
-            correctAnswerNotification.classList.remove(HIDDEN_CSS_CLASS, MOVE_AWAY_CSS_CLASS);
+            correctAnswerNotification.classList.remove(HIDDEN_CSS_CLASS);
             if (correctAnswerNotificationHideTimeout) {
                 clearTimeout(correctAnswerNotificationHideTimeout);
             }
@@ -168,9 +167,6 @@ export function initializeGame(container = document.body) {
                 correctAnswerNotification.classList.add(HIDDEN_CSS_CLASS);
                 correctAnswerNotificationHideTimeout = null;
             }, NOTIFICATION_DURATION);
-        },
-        moveAway() {
-            correctAnswerNotification.classList.add(MOVE_AWAY_CSS_CLASS);
         }
     };
 }

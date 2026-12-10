@@ -500,9 +500,9 @@ notification-box-component.correct-answer {
     background: rgba(0, 0, 0, 0.6);
     text-align: center;
     width: 100%;
-    padding: 2em;
+    padding: 1em;
     position: absolute;
-    top: 50%;
+    top: 30%;
     transform: translateY(-50%);
     transition: opacity 0.5s;
     pointer-events: none;
@@ -510,14 +510,6 @@ notification-box-component.correct-answer {
 
     &.hidden {
         opacity: 0;
-    }
-
-    &.move-away {
-        transform: initial;
-        top: 0%;
-        transition:
-            top 0.5s,
-            opacity 0.5s;
     }
 
     & .word {
