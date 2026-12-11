@@ -2,7 +2,7 @@ import { BaseComponent } from '../../common/components/base_component.js';
 import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
 
 /**
- * @typedef {{ name: string, icon: string, explanation: string, bought: boolean, available?: boolean, price?: number }} ItemChoice
+ * @typedef {{ name: string, icon: string, explanation: string, available: boolean, bought?: boolean price?: number }} ItemChoice
  * @typedef {{ items: [[ItemChoice]] , gold?: number }} ItemChoices
  */
 
@@ -54,6 +54,11 @@ export class ItemsChoiceComponent extends BaseComponent {
                 & .${ITEM_CSS_CLASS} {
                     cursor: pointer;
 
+                    &[data-disabled="disabled"] {
+                        background: gray;
+                        color: blue;
+                    }
+
                     &[data-selected="selected"] {
                         background: yellow;
                     }
@@ -102,6 +107,9 @@ export class ItemsChoiceComponent extends BaseComponent {
                 itemElement.classList.add(ITEM_CSS_CLASS);
                 itemElement.dataset.columnIndex = columnIndex;
                 itemElement.dataset.rowIndex = rowIndex;
+                if (!item.available) {
+                    itemElement.dataset.disabled = 'disabled';
+                }
                 itemElement.innerHTML = item.icon;
                 this._addItemEventListeners(itemElement);
                 columnElement.appendChild(itemElement);
