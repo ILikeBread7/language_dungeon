@@ -1,11 +1,11 @@
 import { ITEMS_CHOICE_EVENTS, ItemsChoiceBaseComponent } from './components/items_choice_base.js';
-import { ItemsBringComponent } from './items_bring.js';
+import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './items_bring.js';
 
-ItemsChoiceBaseComponent.register();
-const choice = new ItemsChoiceBaseComponent();
+// ItemsChoiceBaseComponent.register();
+// const choice = new ItemsChoiceBaseComponent();
 
-// ItemsBringComponent.register();
-// const choice = new ItemsBringComponent();
+ItemsBringComponent.register();
+const choice = new ItemsBringComponent();
 
 document.body.appendChild(choice);
 choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
@@ -14,9 +14,13 @@ choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
 choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
     console.log('Exit');
 });
+choice.addEventListener(ITEMS_BRING_EVENTS.ITEM_EXIT, event => {
+    console.log(event.detail);
+});
 
-choice.itemsChoiceComponentSetItems({
+choice.itemsBringComponentSetItems({
     gold: 1200,
+    itemLimit: 3,
     items: [
         [   { id: 1, available: true, name: 'Test item 1', icon: 'Test1', explanation: 'Test item 1 explanation', price: 120 },
             { id: 2, available: true, name: 'Test item 2', icon: 'Test2', explanation: 'Test item 2 explanation', price: 120 },

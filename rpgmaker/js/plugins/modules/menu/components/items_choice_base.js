@@ -11,12 +11,12 @@ export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
     ITEM_EXIT: 'itemexit'
 });
 
-const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
-const ITEM_CSS_CLASS = 'item';
-const COLUMN_CSS_CLASS = 'column';
-const INFO_CSS_CLASS = 'info';
-const EXPLANATION_CSS_CLASS = 'explanation';
-const CONFIRM_CSS_CLASS = 'confirm';
+export const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
+export const ITEM_CSS_CLASS = 'item';
+export const COLUMN_CSS_CLASS = 'column';
+export const INFO_CSS_CLASS = 'info';
+export const EXPLANATION_CSS_CLASS = 'explanation';
+export const CONFIRM_CSS_CLASS = 'confirm';
 
 export class ItemsChoiceBaseComponent extends BaseComponent {
 
@@ -211,8 +211,14 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
             return;
         }
 
-        const { column, row } = this._selected;
-        const item = this._items[column][row];
+        this._confirmItem();
+    }
+
+    /**
+     * Protected, can be overrided
+     */
+    _confirmItem() {
+        const item = this._getCurrentSelectedItem();
         this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, { detail: { item } }));
     }
 
@@ -235,9 +241,13 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     _selectItemBySelectedIndexes() {
-        const { column, row } = this._selected;
-        const itemElement = this._itemsContainer.querySelector(`[data-column-index="${column}"][data-row-index="${row}"]`);
+        const itemElement = this._getCurrentSelectedItemElement();
         this._selectItem(itemElement);
+    }
+
+    _getCurrentSelectedItemElement() {
+        const { column, row } = this._selected;
+        return this._itemsContainer.querySelector(`[data-column-index="${column}"][data-row-index="${row}"]`);
     }
 
     _selectConfirm() {
@@ -294,15 +304,18 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     _setExplanationDivContent() {
-        const { column, row } = this._selected;
-        const item = this._items[column][row];
-
+        const item = this._getCurrentSelectedItem();
         const lines = [ item.name, item.explanation ];
         if (item.price !== undefined) {
             lines.push(/*html*/`<span class="gold">${item.price}</span>`);
         }
 
         this._explanationDiv.innerHTML = lines.join(/*html*/`<br>`);
+    }
+
+    _getCurrentSelectedItem() {
+        const { column, row } = this._selected;
+        return this._items[column][row];
     }
 
 }
