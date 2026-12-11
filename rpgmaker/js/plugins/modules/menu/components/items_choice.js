@@ -1,0 +1,194 @@
+import { BaseComponent } from '../../common/components/base_component.js';
+import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
+
+/**
+ * @typedef {{ name: string, icon: string, explanation: string, bought: boolean, available?: boolean, price?: number }} ItemChoice
+ * @typedef {{ items: [[ItemChoice]] , gold?: number }} ItemChoices
+ */
+
+const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
+const ITEM_CSS_CLASS = 'item';
+const COLUMN_CSS_CLASS = 'column';
+const INFO_CSS_CLASS = 'info';
+const EXPLANATION_CSS_CLASS = 'explanation';
+
+export class ItemsChoiceComponent extends BaseComponent {
+
+    static get componentDefaultTagName() {
+        return 'items-choice-component';
+    }
+
+    get componentCssStyle() {
+        return /*css*/`
+            ${this.componentTagName} {
+                & .${EXPLANATION_CSS_CLASS} {
+                    position: absolute;
+                    right: 0px;
+                    top: 0px;
+                    background: hsla(59deg, 50%, 80%, 0.5);
+                    height: 100%;
+                }
+    
+                & .${EXPLANATION_CSS_CLASS},
+                & .${ITEMS_CONTAINER_CSS_CLASS} {
+                    width: 50%;
+                    display: block;
+                }
+    
+                & .${INFO_CSS_CLASS} {
+                    position: absolute;
+                    bottom: 0px;
+                    left: 50%;
+                }
+
+                & .${COLUMN_CSS_CLASS} {
+                    text-align: center;
+                    background: aliceblue;
+                }
+
+                & .${ITEMS_CONTAINER_CSS_CLASS} {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                }
+
+                & .${ITEM_CSS_CLASS} {
+                    cursor: pointer;
+
+                    &[data-selected="selected"] {
+                        background: yellow;
+                    }
+                }
+            }
+        `;
+    }
+
+    constructor() {
+        super();
+        this._promiseResolve = new PromiseResolve();
+
+        this._itemsContainer = document.createElement('div');
+        this._itemsContainer.classList.add(ITEMS_CONTAINER_CSS_CLASS);
+
+        this._explanationDiv = document.createElement('div');
+        this._explanationDiv.classList.add(EXPLANATION_CSS_CLASS);
+
+        this._infoDiv = document.createElement('div');
+        this._infoDiv.classList.add(INFO_CSS_CLASS);
+
+        this.append(
+            this._itemsContainer,
+            this._explanationDiv,
+            this._infoDiv
+        );
+    }
+
+    /**
+     * 
+     * @param {ItemChoices} choices 
+     */
+    itemsChoiceComponentSetItems(choices) {
+        this._infoDiv.innerHTML = choices.gold === undefined
+            ? ''
+            : /*html*/`<span class="gold">${choices.gold}</span>`;
+
+        let firstItem;
+        this._itemsContainer.innerHTML = '';
+        choices.items.forEach((column, columnIndex) => {
+            const columnElement = document.createElement('div');
+            columnElement.classList.add(COLUMN_CSS_CLASS);
+            column.forEach((item, rowIndex) => {
+                const itemElement = document.createElement('div');
+                firstItem ||= itemElement;
+                itemElement.classList.add(ITEM_CSS_CLASS);
+                itemElement.dataset.columnIndex = columnIndex;
+                itemElement.dataset.rowIndex = rowIndex;
+                itemElement.innerHTML = item.name;
+                this._addItemEventListeners(itemElement);
+                columnElement.appendChild(itemElement);
+            });
+            this._itemsContainer.appendChild(columnElement);
+        });
+
+        this._items = choices.items;
+        this._selectItem(firstItem);
+    }
+
+    itemsChoiceComponentNextRow() {
+        const columnLength = this._items[this._selected.column].length;
+        this._selected.row = (this._selected.row + 1) % columnLength;
+        this._selectItemBySelectedIndexes();
+    }
+
+    itemsChoiceComponentPreviousRow() {
+        const columnLength = this._items[this._selected.column].length;
+        this._selected.row = (this._selected.row - 1 + columnLength) % columnLength;
+        this._selectItemBySelectedIndexes();
+    }
+
+    itemsChoiceComponentNextColumn() {
+        const columnsLength = this._items.length;
+        this._selected.column = (this._selected.column + 1) % columnsLength;
+        this._selected.row = Math.min(
+            this._selected.row,
+            this._items[this._selected.column].length - 1
+        );
+        this._selectItemBySelectedIndexes();
+    }
+
+    itemsChoiceComponentPreviousColumn() {
+        const columnsLength = this._items.length;
+        this._selected.column = (this._selected.column - 1 + columnsLength) % columnsLength;
+        this._selected.row = Math.min(
+            this._selected.row,
+            this._items[this._selected.column].length - 1
+        );
+        this._selectItemBySelectedIndexes();
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} itemElement 
+     */
+    _selectItem(itemElement) {
+        const itemElements = this._itemsContainer.getElementsByClassName(ITEM_CSS_CLASS);
+        for (const itemElement of itemElements) {
+            itemElement.removeAttribute('data-selected');
+        }
+        itemElement.dataset.selected = 'selected';
+        this._selected = {
+            column: Number(itemElement.dataset.columnIndex),
+            row: Number(itemElement.dataset.rowIndex)
+        };
+        this._setExplanationDivContent();
+    }
+
+    _selectItemBySelectedIndexes() {
+        const { column, row } = this._selected;
+        const itemElement = this._itemsContainer.querySelector(`[data-column-index="${column}"][data-row-index="${row}"]`);
+        this._selectItem(itemElement);
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} itemElement 
+     */
+    _addItemEventListeners(itemElement) {
+        itemElement.addEventListener('pointerover', event => {
+            if (itemElement !== event.target) {
+                return;
+            }
+
+            this._selectItem(itemElement);
+        });
+    }
+
+    _setExplanationDivContent() {
+        const { column, row } = this._selected;
+        const item = this._items[column][row];
+        this._explanationDiv.innerHTML = item.explanation;
+        if (item.price !== undefined) {
+            this._explanationDiv.innerHTML += /*html*/`<br><span class="gold">${item.price}</span>`;
+        }
+    }
+
+}
