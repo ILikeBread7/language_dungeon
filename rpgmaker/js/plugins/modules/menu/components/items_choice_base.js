@@ -12,7 +12,7 @@ const COLUMN_CSS_CLASS = 'column';
 const INFO_CSS_CLASS = 'info';
 const EXPLANATION_CSS_CLASS = 'explanation';
 
-export class ItemsChoiceComponent extends BaseComponent {
+export class ItemsChoiceBaseComponent extends BaseComponent {
 
     static get componentDefaultTagName() {
         return 'items-choice-component';

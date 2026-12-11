@@ -1,7 +1,7 @@
-import { ItemsChoiceComponent } from './components/items_choice.js';
+import { ItemsChoiceBaseComponent } from './components/items_choice_base.js';
 
-ItemsChoiceComponent.register();
-const choice = new ItemsChoiceComponent();
+ItemsChoiceBaseComponent.register();
+const choice = new ItemsChoiceBaseComponent();
 document.body.appendChild(choice);
 
 choice.itemsChoiceComponentSetItems({
