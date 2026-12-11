@@ -2,9 +2,13 @@ import { BaseComponent } from '../../common/components/base_component.js';
 import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
 
 /**
- * @typedef {{ name: string, icon: string, explanation: string, available: boolean, bought?: boolean price?: number }} ItemChoice
+ * @typedef {{ id: number, name: string, icon: string, explanation: string, available: boolean, bought?: boolean price?: number }} ItemChoice
  * @typedef {{ items: [[ItemChoice]] , gold?: number }} ItemChoices
  */
+
+export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
+    ITEM_CONFIRM: 'itemconfirm'
+});
 
 const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
 const ITEM_CSS_CLASS = 'item';
@@ -153,6 +157,16 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._selectItemBySelectedIndexes();
     }
 
+    itemsChoiceComponentConfirm() {
+        const { column, row } = this._selected;
+        const item = this._items[column][row];
+        this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, { detail: { item } }));
+    }
+
+    itemcChoiceComponentCancel() {
+        // to be overridden
+    }
+
     /**
      * 
      * @param {HTMLElement} itemElement 
@@ -187,6 +201,11 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
             }
 
             this._selectItem(itemElement);
+        });
+
+        itemElement.addEventListener('click', event => {
+            this._selectItem(itemElement);
+            this.itemsChoiceComponentConfirm();
         });
     }
 
