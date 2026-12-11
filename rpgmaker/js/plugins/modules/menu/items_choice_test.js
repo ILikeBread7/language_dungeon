@@ -1,10 +1,18 @@
 import { ITEMS_CHOICE_EVENTS, ItemsChoiceBaseComponent } from './components/items_choice_base.js';
+import { ItemsBringComponent } from './items_bring.js';
 
 ItemsChoiceBaseComponent.register();
 const choice = new ItemsChoiceBaseComponent();
+
+// ItemsBringComponent.register();
+// const choice = new ItemsBringComponent();
+
 document.body.appendChild(choice);
 choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
     console.log(event.detail.item);
+});
+choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
+    console.log('Exit');
 });
 
 choice.itemsChoiceComponentSetItems({

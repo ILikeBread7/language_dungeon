@@ -7,7 +7,8 @@ import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
  */
 
 export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
-    ITEM_CONFIRM: 'itemconfirm'
+    ITEM_CONFIRM: 'itemconfirm',
+    ITEM_EXIT: 'itemexit'
 });
 
 const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
@@ -15,6 +16,7 @@ const ITEM_CSS_CLASS = 'item';
 const COLUMN_CSS_CLASS = 'column';
 const INFO_CSS_CLASS = 'info';
 const EXPLANATION_CSS_CLASS = 'explanation';
+const CONFIRM_CSS_CLASS = 'confirm';
 
 export class ItemsChoiceBaseComponent extends BaseComponent {
 
@@ -43,6 +45,20 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
                     position: absolute;
                     bottom: 0px;
                     left: 50%;
+                }
+
+                & .${CONFIRM_CSS_CLASS} {
+                    cursor: pointer;
+                    background: red;
+                    text-align: center;
+
+                    --width: 25%;
+                    width: var(--width);
+                    margin-left: calc((50% - var(--width)) / 2);
+
+                    &[data-selected="selected"] {
+                        background: orange;
+                    }
                 }
 
                 & .${COLUMN_CSS_CLASS} {
@@ -78,6 +94,11 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._itemsContainer = document.createElement('div');
         this._itemsContainer.classList.add(ITEMS_CONTAINER_CSS_CLASS);
 
+        this._confirm = document.createElement('div');
+        this._confirm.classList.add(CONFIRM_CSS_CLASS);
+        this._confirm.innerHTML = 'Confirm';
+        this._addConfirmEventListeners();
+
         this._explanationDiv = document.createElement('div');
         this._explanationDiv.classList.add(EXPLANATION_CSS_CLASS);
 
@@ -86,6 +107,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         this.append(
             this._itemsContainer,
+            this._confirm,
             this._explanationDiv,
             this._infoDiv
         );
@@ -127,17 +149,39 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
     itemsChoiceComponentNextRow() {
         const columnLength = this._items[this._selected.column].length;
-        this._selected.row = (this._selected.row + 1) % columnLength;
+        
+        if (this._selected.row >= columnLength) {
+            this._selected.row = 0;
+            this._selectItemBySelectedIndexes();
+            return;
+        }
+        
+        this._selected.row++;
+        if (this._selected.row >= columnLength) {
+            this._selectConfirm();
+            return;
+        }
+        
         this._selectItemBySelectedIndexes();
     }
 
     itemsChoiceComponentPreviousRow() {
-        const columnLength = this._items[this._selected.column].length;
-        this._selected.row = (this._selected.row - 1 + columnLength) % columnLength;
+        this._selected.row--;
+        if (this._selected.row < 0) {
+            const columnLength = this._items[this._selected.column].length;
+            this._selected.row = columnLength;
+            this._selectConfirm();
+            return;
+        }
+
         this._selectItemBySelectedIndexes();
     }
 
     itemsChoiceComponentNextColumn() {
+        if (this._isConfirmSelected()) {
+            return;
+        }
+
         const columnsLength = this._items.length;
         this._selected.column = (this._selected.column + 1) % columnsLength;
         this._selected.row = Math.min(
@@ -148,6 +192,10 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     itemsChoiceComponentPreviousColumn() {
+        if (this._isConfirmSelected()) {
+            return;
+        }
+        
         const columnsLength = this._items.length;
         this._selected.column = (this._selected.column - 1 + columnsLength) % columnsLength;
         this._selected.row = Math.min(
@@ -158,13 +206,18 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     itemsChoiceComponentConfirm() {
+        if (this._isConfirmSelected()) {
+            this.itemChoiceComponentExit();
+            return;
+        }
+
         const { column, row } = this._selected;
         const item = this._items[column][row];
         this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, { detail: { item } }));
     }
 
-    itemcChoiceComponentCancel() {
-        // to be overridden
+    itemChoiceComponentExit() {
+        this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_EXIT));
     }
 
     /**
@@ -172,10 +225,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
      * @param {HTMLElement} itemElement 
      */
     _selectItem(itemElement) {
-        const itemElements = this._itemsContainer.getElementsByClassName(ITEM_CSS_CLASS);
-        for (const itemElement of itemElements) {
-            itemElement.removeAttribute('data-selected');
-        }
+        this._deselectItems();
         itemElement.dataset.selected = 'selected';
         this._selected = {
             column: Number(itemElement.dataset.columnIndex),
@@ -188,6 +238,25 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         const { column, row } = this._selected;
         const itemElement = this._itemsContainer.querySelector(`[data-column-index="${column}"][data-row-index="${row}"]`);
         this._selectItem(itemElement);
+    }
+
+    _selectConfirm() {
+        this._deselectItems();
+        this._confirm.dataset.selected = 'selected';
+        const columnLength = this._items[this._selected.column].length
+        this._selected.row = columnLength;
+    }
+
+    _deselectItems() {
+        const itemElements = this._itemsContainer.getElementsByClassName(ITEM_CSS_CLASS);
+        for (const itemElement of itemElements) {
+            itemElement.removeAttribute('data-selected');
+        }
+        this._confirm.removeAttribute('data-selected');
+    }
+
+    _isConfirmSelected() {
+        return !!this._confirm.dataset.selected;
     }
 
     /**
@@ -205,6 +274,21 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         itemElement.addEventListener('click', event => {
             this._selectItem(itemElement);
+            this.itemsChoiceComponentConfirm();
+        });
+    }
+
+    _addConfirmEventListeners() {
+        this._confirm.addEventListener('pointerover', event => {
+            if (this._confirm !== event.target) {
+                return;
+            }
+
+            this._selectConfirm();
+        });
+
+        this._confirm.addEventListener('click', event => {
+            this._selectConfirm();
             this.itemsChoiceComponentConfirm();
         });
     }
