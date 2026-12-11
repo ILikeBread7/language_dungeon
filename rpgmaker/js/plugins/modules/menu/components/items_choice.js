@@ -102,7 +102,7 @@ export class ItemsChoiceComponent extends BaseComponent {
                 itemElement.classList.add(ITEM_CSS_CLASS);
                 itemElement.dataset.columnIndex = columnIndex;
                 itemElement.dataset.rowIndex = rowIndex;
-                itemElement.innerHTML = item.name;
+                itemElement.innerHTML = item.icon;
                 this._addItemEventListeners(itemElement);
                 columnElement.appendChild(itemElement);
             });
@@ -185,10 +185,13 @@ export class ItemsChoiceComponent extends BaseComponent {
     _setExplanationDivContent() {
         const { column, row } = this._selected;
         const item = this._items[column][row];
-        this._explanationDiv.innerHTML = item.explanation;
+
+        const lines = [ item.name, item.explanation ];
         if (item.price !== undefined) {
-            this._explanationDiv.innerHTML += /*html*/`<br><span class="gold">${item.price}</span>`;
+            lines.push(/*html*/`<span class="gold">${item.price}</span>`);
         }
+
+        this._explanationDiv.innerHTML = lines.join(/*html*/`<br>`);
     }
 
 }
