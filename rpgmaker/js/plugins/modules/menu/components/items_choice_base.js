@@ -263,6 +263,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._confirm.dataset.selected = 'selected';
         const columnLength = this._items[this._selected.column].length
         this._selected.row = columnLength;
+        this._explanationDiv.innerHTML = `Confirm and return`;
     }
 
     _deselectItems() {
