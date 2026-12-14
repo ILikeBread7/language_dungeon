@@ -2,8 +2,8 @@ import { BaseComponent } from '../../common/components/base_component.js';
 import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
 
 /**
- * @typedef {{ id: number, name: string, icon: string, explanation: string, available: boolean, bought?: boolean price?: number }} ItemChoice
- * @typedef {{ items: [[ItemChoice]] , gold?: number }} ItemChoices
+ * @typedef {{ id: number, name: string, icon: string, explanation: string, available: boolean }} ItemChoice
+ * @typedef {{ items: [[ItemChoice]] }} ItemChoices
  */
 
 export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
@@ -126,10 +126,6 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
      * @param {ItemChoices} choices 
      */
     itemsChoiceComponentSetItems(choices) {
-        this._infoDiv.innerHTML = choices.gold === undefined
-            ? ''
-            : /*html*/`<span class="gold">${choices.gold}</span>`;
-
         let firstItem;
         this._itemsContainer.innerHTML = '';
         choices.items.forEach((column, columnIndex) => {
@@ -144,6 +140,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
                 if (!item.available) {
                     itemElement.dataset.disabled = 'disabled';
                 }
+                this._setItemChoiceElementProperties(item, itemElement);
                 itemElement.innerHTML = item.icon;
                 this._addItemEventListeners(itemElement);
                 columnElement.appendChild(itemElement);
@@ -153,6 +150,15 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         this._items = choices.items;
         this._selectItem(firstItem);
+    }
+
+    /**
+     * 
+     * @param {ItemChoice} item 
+     * @param {HTMLElement} element 
+     */
+    _setItemChoiceElementProperties(item, element) {
+        // to be overridden
     }
 
     itemsChoiceComponentNextRow() {
@@ -314,12 +320,16 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
     _setExplanationDivContent() {
         const item = this._getCurrentSelectedItem();
-        const lines = [ item.name, item.explanation ];
-        if (item.price !== undefined) {
-            lines.push(/*html*/`<span class="gold">${item.price}</span>`);
-        }
-
+        const lines = this._getLinesForItemExplanation(item);
         this._explanationDiv.innerHTML = lines.join(/*html*/`<br>`);
+    }
+
+    /**
+     * 
+     * @param {ItemChoice} item 
+     */
+    _getLinesForItemExplanation(item) {
+        return [ item.name, item.explanation ];
     }
 
     _getCurrentSelectedItem() {
