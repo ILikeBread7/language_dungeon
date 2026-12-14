@@ -12,6 +12,7 @@ export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
 });
 
 export const ITEMS_CONTAINER_CSS_CLASS = 'items-container';
+export const ITEM_HEADLINES_CSS_CLASS = 'item-headlines';
 export const ITEM_CSS_CLASS = 'item';
 export const COLUMN_CSS_CLASS = 'column';
 export const INFO_CSS_CLASS = 'info';
@@ -36,9 +37,17 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
                 }
     
                 & .${EXPLANATION_CSS_CLASS},
+                & .${ITEM_HEADLINES_CSS_CLASS},
                 & .${ITEMS_CONTAINER_CSS_CLASS} {
                     width: 50%;
                     display: block;
+                }
+
+                & .${ITEM_HEADLINES_CSS_CLASS},
+                & .${ITEMS_CONTAINER_CSS_CLASS} {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    text-align: center;
                 }
     
                 & .${INFO_CSS_CLASS} {
@@ -61,16 +70,6 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
                     }
                 }
 
-                & .${COLUMN_CSS_CLASS} {
-                    text-align: center;
-                    background: aliceblue;
-                }
-
-                & .${ITEMS_CONTAINER_CSS_CLASS} {
-                    display: grid;
-                    grid-template-columns: repeat(3, 1fr);
-                }
-
                 & .${ITEM_CSS_CLASS} {
                     cursor: pointer;
 
@@ -91,6 +90,14 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         super();
         this._promiseResolve = new PromiseResolve();
 
+        this._itemHeadlines = document.createElement('div');
+        this._itemHeadlines.classList.add(ITEM_HEADLINES_CSS_CLASS);
+        [ 'Range', 'Area', 'General' ].forEach(headline => {
+            const element = document.createElement('div');
+            element.innerHTML = headline;
+            this._itemHeadlines.appendChild(element);
+        });
+
         this._itemsContainer = document.createElement('div');
         this._itemsContainer.classList.add(ITEMS_CONTAINER_CSS_CLASS);
 
@@ -106,6 +113,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._infoDiv.classList.add(INFO_CSS_CLASS);
 
         this.append(
+            this._itemHeadlines,
             this._itemsContainer,
             this._confirm,
             this._explanationDiv,
