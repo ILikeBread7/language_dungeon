@@ -28,15 +28,6 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
         `;
     }
 
-    constructor() {
-        super();
-
-        /**
-         * @type {Set<import('./components/items_choice_base.js').ItemChoice>}
-         */
-        this._selectedItems = new Set();
-    }
-
     /**
      * 
      * @param {ItemBringChoices} choices 
@@ -44,11 +35,15 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
     itemsBringComponentSetItems(choices) {
         super.itemsChoiceComponentSetItems(choices);
         this._itemLimit = choices.itemLimit;
+        /**
+         * @type {Set<import('./components/items_choice_base.js').ItemChoice>}
+         */
+        this._selectedItems = new Set();
     }
 
-    itemChoiceComponentExit() {
-        super.itemChoiceComponentExit();
-        this.dispatchEvent(new CustomEvent(ITEMS_BRING_EVENTS.ITEM_EXIT, { detail: { items: [ ...this._selectedItems ] } }));
+    itemsChoiceComponentExit() {
+        super.itemsChoiceComponentExit();
+        this.dispatchEvent(new CustomEvent(ITEMS_BRING_EVENTS.ITEM_BRING_EXIT, { detail: { items: [ ...this._selectedItems ] } }));
     }
 
     _confirmItem() {

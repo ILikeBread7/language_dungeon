@@ -2,6 +2,7 @@ import { ScrollableListComponent } from '../common/components/scrollable_list_co
 import { HideableOpenable } from '../common/helpers/hideable_openable.js';
 import { SelectableChoicesList } from '../common/helpers/selectable_choices_list.js';
 import { SelectableFullGamelog } from '../common/helpers/selectable_full_gamelog.js';
+import { SelectableItems } from '../common/helpers/selectable_items.js';
 import { SelectableOptionsMenu } from '../common/helpers/selectable_options_menu.js';
 import { SelectableQuiz } from '../common/helpers/selectable_quiz.js';
 import { selectableNonCancellable } from '../common/helpers/selectable_restricted.js';
@@ -16,6 +17,8 @@ import { MainMenuComponent } from './components/main_menu.js';
 import { INPUT_TYPE, OptionsMenuComponent } from './components/options_menu.js';
 import { SaveMenuComponent } from './components/save_menu.js';
 import { TitleMenuComponent } from './components/title_menu.js';
+import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './items_bring.js';
+import { ItemsShopComponent } from './items_shop.js';
 
 /**
  * @type {HideableOpenable<MainMenuComponent>}
@@ -66,6 +69,25 @@ let criticalTimer = 0;
  * @type {SelectableInterface}
  */
 let quizSelectable;
+
+/**
+ * @type {HideableOpenable<ItemsBringComponent>}
+ */
+let itemsBring;
+/**
+ * @type {SelectableInterface}
+ */
+let itemsBringSelectable;
+
+/**
+ * @type {HideableOpenable<ItemsShopComponent>}
+ */
+let itemsShop;
+/**
+ * @type {SelectableInterface}
+ */
+let itemsShopSelectable;
+
 
 /**
  * @type {SelectableInterface}
@@ -258,6 +280,28 @@ export function initializeMainMenu(container = document.body) {
         }
     };
 
+    ItemsBringComponent.register();
+    itemsBring = new HideableOpenable(new ItemsBringComponent());
+    itemsBringSelectable = new SelectableItems(itemsBring.element);
+    itemsBring.element.addEventListener(ITEMS_BRING_EVENTS.ITEM_BRING_EXIT, event => {
+        /** @type {[import('./components/items_choice_base.js').ItemChoice]} */
+        const itemChoices = event.detail.items;
+        for (const itemChoice of itemChoices) {
+            const itemId = itemChoice.id;
+            const item = $dataItems[itemId];
+            const amount = Number(item.multiple || 1);
+            $gameParty.gainItem(item, amount);
+        }
+
+        removeMenuBackdrop();
+        itemsBring.closeAndHide();
+        SceneManager.pop();
+    });
+
+    ItemsShopComponent.register();
+    itemsShop = new HideableOpenable(new ItemsShopComponent());
+    itemsShopSelectable = new SelectableItems(itemsShop.element);
+
     container.append(
         mainMenu.topElement,
         areYouSure.topElement,
@@ -265,7 +309,9 @@ export function initializeMainMenu(container = document.body) {
         itemsMenu.topElement,
         titleMenu.topElement,
         saveMenu.topElement,
-        quiz.topElement
+        quiz.topElement,
+        itemsBring.topElement,
+        itemsShop.topElement
     );
 }
 
@@ -408,13 +454,8 @@ Scene_Item.prototype.start = function() {
 }
 
 function createItemChoices() {
-    const ICON_COLUMNS = 16;
-
     const bagItemsCount = $f.calculateBagItemsCount();
     return getItems().map(item => {
-        const iconIndex = item.iconIndex;
-        const iconX = iconIndex % ICON_COLUMNS;
-        const iconY = Math.floor(iconIndex / ICON_COLUMNS);
         const itemData = $dataItems[item.id];
 
         const amount = getItemAmounts(item);
@@ -447,7 +488,7 @@ function createItemChoices() {
         const maxPickUpAmount = findMaxPickUpableAmount(itemData, currentAmount, bagItemsCount);
         const multiple = Number(itemData.meta.multiple || 1);
         return {
-            text: `<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div> ${text}`,
+            text: `${getIcon(item.iconIndex)} ${text}`,
             explanation: item.description,
             id: item.id,
             amount,
@@ -993,16 +1034,23 @@ function toggleSceneItemType() {
     sceneItemType = lastType + 1 - sceneItemType;
 }
 
-export class Scene_FullGamelog extends Scene_MenuBase {
-
-    constructor() {
-        super();
-    }
+class Scene_CustomMenuBase extends Scene_MenuBase {
 
     start() {
         this.createBackground();
         addMenuBackdrop();
+    }
 
+    update() {
+        handleMenuInputs();
+    }
+
+}
+
+export class Scene_FullGamelog extends Scene_CustomMenuBase {
+
+    start() {
+        super.start();
         fullGamelog.showAndOpen();
         fullGamelog.element.fullGamelogComponentShow($gamelog.text);
         selectable = new SelectableFullGamelog(
@@ -1015,8 +1063,62 @@ export class Scene_FullGamelog extends Scene_MenuBase {
         );
     }
 
-    update() {
-        handleMenuInputs();
+}
+
+export class Scene_ItemsBring extends Scene_CustomMenuBase {
+
+    start() {
+        super.start();
+
+        itemsBring.element.itemsBringComponentSetItems({
+            itemLimit: 3,
+            items: getItemsByCategory()
+        });
+
+        itemsBring.showAndOpen();
+        selectable = itemsBringSelectable;
     }
 
+}
+window.Scene_ItemsBring = Scene_ItemsBring;
+
+function getItemsByCategory() {
+    const range = [];
+    const area = [];
+    const other = [];
+    const categoryMap = new Map([
+        [ 'range', range ],
+        [ 'area', area ],
+        [ 'other', other ]
+    ]);
+
+    for (const item of $dataItems) {
+        if (!item || !item.meta.category) {
+            continue;
+        }
+
+        categoryMap.get(item.meta.category).push({
+            id: item.id,
+            price: item.price,
+            name: item.name,
+            explanation: item.description,
+            icon: getIcon(item.iconIndex),
+            available: true,
+            bought: false
+        });
+    }
+
+    return [ range, area, other ];
+}
+
+/**
+ * 
+ * @param {number} iconIndex 
+ * @returns Icon as html string
+ */
+function getIcon(iconIndex) {
+    const ICON_COLUMNS = 16;
+    const iconX = iconIndex % ICON_COLUMNS;
+    const iconY = Math.floor(iconIndex / ICON_COLUMNS);
+    return /*html*/`<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div>`;
 }
