@@ -1,7 +1,7 @@
 import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
 
 /**
- * @typedef {{ items: [[ItemChoice]], itemLimit: number }} ItemBringChoices
+ * @typedef {{ items: [[import('./items_choice_base.js').ItemChoice]], itemLimit: number }} ItemBringChoices
  */
 
 export const ITEMS_BRING_EVENTS = /** @type {const} */ Object.freeze({
