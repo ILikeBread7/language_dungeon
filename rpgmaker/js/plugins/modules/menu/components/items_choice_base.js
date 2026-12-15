@@ -103,7 +103,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         this._confirm = document.createElement('div');
         this._confirm.classList.add(CONFIRM_CSS_CLASS);
-        this._confirm.innerHTML = 'Confirm';
+        this._confirm.innerHTML = 'Exit';
         this._addConfirmEventListeners();
 
         this._explanationDiv = document.createElement('div');
@@ -269,7 +269,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._confirm.dataset.selected = 'selected';
         const columnLength = this._items[this._selected.column].length
         this._selected.row = columnLength;
-        this._explanationDiv.innerHTML = `Confirm and return`;
+        this._explanationDiv.innerHTML = `Confirm and exit`;
     }
 
     _deselectItems() {

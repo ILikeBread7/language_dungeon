@@ -33,7 +33,11 @@ hideable-component:has(message-box-component.whole-screen) {
     height: 100%;
 }
 
-hideable-component:has(items-menu-component) {
+hideable-component:has(
+    items-menu-component,
+    items-shop-component,
+    items-bring-component
+) {
     height: 100%;
 }
 
@@ -137,6 +141,7 @@ openable-component[data-target-state="closed"] main-menu-component .explanation 
 }
 
 .item-icon {
+    pointer-events: none;
     display: inline-block;
     width: 32px;
     height: 32px;

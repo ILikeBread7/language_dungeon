@@ -19,6 +19,7 @@ import { SaveMenuComponent } from './components/save_menu.js';
 import { TitleMenuComponent } from './components/title_menu.js';
 import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './components/items_bring.js';
 import { ItemsShopComponent } from './components/items_shop.js';
+import { ITEMS_CHOICE_EVENTS } from './components/items_choice_base.js';
 
 /**
  * @type {HideableOpenable<MainMenuComponent>}
@@ -301,6 +302,11 @@ export function initializeMainMenu(container = document.body) {
     ItemsShopComponent.register();
     itemsShop = new HideableOpenable(new ItemsShopComponent());
     itemsShopSelectable = new SelectableItems(itemsShop.element);
+    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
+        removeMenuBackdrop();
+        itemsShop.closeAndHide();
+        SceneManager.pop();
+    });
 
     container.append(
         mainMenu.topElement,
@@ -1081,6 +1087,23 @@ export class Scene_ItemsBring extends Scene_CustomMenuBase {
 
 }
 window.Scene_ItemsBring = Scene_ItemsBring;
+
+export class Scene_ItemsShop extends Scene_CustomMenuBase {
+
+    start() {
+        super.start();
+
+        itemsShop.element.itemsShopComponentSetItems({
+            gold: $gameParty.gold(),
+            items: getItemsByCategory()
+        });
+
+        itemsShop.showAndOpen();
+        selectable = itemsShopSelectable;
+    }
+
+}
+window.Scene_ItemsShop = Scene_ItemsShop;
 
 function getItemsByCategory() {
     const range = [];

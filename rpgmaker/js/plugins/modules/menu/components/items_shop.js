@@ -29,9 +29,13 @@ export class ItemsShopComponent extends ItemsChoiceBaseComponent {
         `;
     }
 
+    /**
+     * 
+     * @param {ItemShopChoices} choices 
+     */
     itemsShopComponentSetItems(choices) {
         super.itemsChoiceComponentSetItems(choices);
-        this._infoDiv.innerHTML += /*html*/`<br><span class="gold">${choices.gold}</span>`;
+        this._infoDiv.innerHTML = /*html*/`<br><span class="gold">${choices.gold}</span>`;
     }
 
     /**
