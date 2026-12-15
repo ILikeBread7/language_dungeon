@@ -1,6 +1,6 @@
 import { ITEMS_CHOICE_EVENTS, ItemsChoiceBaseComponent } from './components/items_choice_base.js';
-import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './items_bring.js';
-import { ItemsShopComponent } from './items_shop.js';
+import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './components/items_bring.js';
+import { ItemsShopComponent } from './components/items_shop.js';
 
 // ItemsChoiceBaseComponent.register();
 // const choice = new ItemsChoiceBaseComponent();

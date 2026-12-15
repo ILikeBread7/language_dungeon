@@ -1,4 +1,4 @@
-import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './components/items_choice_base.js';
+import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
 
 /**
  * @typedef {{ items: [[ItemChoice]], itemLimit: number }} ItemBringChoices
@@ -36,7 +36,7 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
         super.itemsChoiceComponentSetItems(choices);
         this._itemLimit = choices.itemLimit;
         /**
-         * @type {Set<import('./components/items_choice_base.js').ItemChoice>}
+         * @type {Set<import('./items_choice_base.js').ItemChoice>}
          */
         this._selectedItems = new Set();
     }

@@ -17,8 +17,8 @@ import { MainMenuComponent } from './components/main_menu.js';
 import { INPUT_TYPE, OptionsMenuComponent } from './components/options_menu.js';
 import { SaveMenuComponent } from './components/save_menu.js';
 import { TitleMenuComponent } from './components/title_menu.js';
-import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './items_bring.js';
-import { ItemsShopComponent } from './items_shop.js';
+import { ITEMS_BRING_EVENTS, ItemsBringComponent } from './components/items_bring.js';
+import { ItemsShopComponent } from './components/items_shop.js';
 
 /**
  * @type {HideableOpenable<MainMenuComponent>}

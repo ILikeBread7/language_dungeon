@@ -1,7 +1,7 @@
-import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './components/items_choice_base.js';
+import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
 
 /**
- * @typedef { import('./components/items_choice_base.js').ItemChoice & { bought: boolean price: number } } ItemShopChoice
+ * @typedef { import('./items_choice_base.js').ItemChoice & { bought: boolean price: number } } ItemShopChoice
  * @typedef {{ items: [[ItemShopChoice]], gold: number }} ItemShopChoices
  */
 
