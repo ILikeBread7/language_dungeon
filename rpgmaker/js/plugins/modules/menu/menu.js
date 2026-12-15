@@ -68,7 +68,7 @@ let criticalTimer = 0;
 let quizSelectable;
 
 /**
- * @type {import('../common/helpers/selectable_interface.js').SelectableInterface}
+ * @type {SelectableInterface}
  */
 let selectable;
 

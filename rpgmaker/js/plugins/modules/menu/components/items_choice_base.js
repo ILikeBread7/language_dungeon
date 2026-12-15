@@ -221,7 +221,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
     itemsChoiceComponentConfirm() {
         if (this._isConfirmSelected()) {
-            this.itemChoiceComponentExit();
+            this.itemsChoiceComponentExit();
             return;
         }
 
@@ -229,14 +229,14 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     /**
-     * Protected, can be overrided
+     * Protected, can be overriden
      */
     _confirmItem() {
         const item = this._getCurrentSelectedItem();
         this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, { detail: { item } }));
     }
 
-    itemChoiceComponentExit() {
+    itemsChoiceComponentExit() {
         this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_EXIT));
     }
 
@@ -325,7 +325,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
     }
 
     /**
-     * 
+     * Protected, can be overriden
      * @param {ItemChoice} item 
      */
     _getLinesForItemExplanation(item) {
