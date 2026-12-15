@@ -298,6 +298,13 @@ export function initializeMainMenu(container = document.body) {
         itemsBring.closeAndHide();
         SceneManager.pop();
     });
+    itemsBring.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
+        /** @type {import('./components/items_choice_base.js').ItemChoice} */
+        const itemChoice = event.detail.item;
+        if (!itemChoice.available) {
+            SoundManager.playBuzzer();
+        }
+    });
 
     ItemsShopComponent.register();
     itemsShop = new HideableOpenable(new ItemsShopComponent());
@@ -306,6 +313,23 @@ export function initializeMainMenu(container = document.body) {
         removeMenuBackdrop();
         itemsShop.closeAndHide();
         SceneManager.pop();
+    });
+    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
+        /** @type {import('./components/items_shop.js').ItemShopChoice} */
+        const choice = event.detail;
+        if (choice.available && !choice.bought && choice.price <= $gameParty.gold()) {
+            $gameParty.loseGold(choice.price);
+            const boughtItems = $nv.boughtItems;
+            boughtItems[choice.id] = true;
+            SoundManager.playShop();
+            itemsShop.element.itemsShopComponentSetItems({
+                gold: $gameParty.gold(),
+                preserveSelected: true,
+                items: getItemsForShop()
+            });
+        } else {
+            SoundManager.playBuzzer();
+        }
     });
 
     container.append(
@@ -1078,7 +1102,7 @@ export class Scene_ItemsBring extends Scene_CustomMenuBase {
 
         itemsBring.element.itemsBringComponentSetItems({
             itemLimit: 3,
-            items: getItemsByCategory()
+            items: getItemsForBring()
         });
 
         itemsBring.showAndOpen();
@@ -1095,7 +1119,7 @@ export class Scene_ItemsShop extends Scene_CustomMenuBase {
 
         itemsShop.element.itemsShopComponentSetItems({
             gold: $gameParty.gold(),
-            items: getItemsByCategory()
+            items: getItemsForShop()
         });
 
         itemsShop.showAndOpen();
@@ -1104,6 +1128,30 @@ export class Scene_ItemsShop extends Scene_CustomMenuBase {
 
 }
 window.Scene_ItemsShop = Scene_ItemsShop;
+
+function getItemsForBring() {
+    const items = getItemsByCategory();
+    const boughtItems = $nv.boughtItems;
+    for (const category of items) {
+        for (const item of category) {
+            item.available = !!boughtItems[item.id];
+        }
+    }
+    return items;
+}
+
+function getItemsForShop() {
+    const items = getItemsByCategory();
+    const boughtItems = $nv.boughtItems;
+    const unlockedItems = $nv.unlockedItems;
+    for (const category of items) {
+        for (const item of category) {
+            item.available = !!unlockedItems[item.id];
+            item.bought = !!boughtItems[item.id];
+        }
+    }
+    return items;
+}
 
 function getItemsByCategory() {
     const range = [];

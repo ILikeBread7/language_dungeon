@@ -3,7 +3,7 @@ import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
 
 /**
  * @typedef {{ id: number, name: string, icon: string, explanation: string, available: boolean }} ItemChoice
- * @typedef {{ items: [[ItemChoice]] }} ItemChoices
+ * @typedef {{ items: [[ItemChoice]], preserveSelected: boolean }} ItemChoices
  */
 
 export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
@@ -149,7 +149,11 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         });
 
         this._items = choices.items;
-        this._selectItem(firstItem);
+        if (choices.preserveSelected) {
+            this._selectItemBySelectedIndexes();
+        } else {
+            this._selectItem(firstItem);
+        }
     }
 
     /**

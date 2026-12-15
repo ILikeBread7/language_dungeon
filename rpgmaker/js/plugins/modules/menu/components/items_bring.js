@@ -50,6 +50,11 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
         super._confirmItem();
 
         const item = this._getCurrentSelectedItem();
+
+        if (!item.available) {
+            return;
+        }
+
         const element = this._getCurrentSelectedItemElement();
 
         if (this._selectedItems.has(item)) {
