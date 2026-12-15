@@ -52,6 +52,8 @@ export class ListWithExplanation {
         const selectedIndex = this._choicesList.choicesListSelectFirstActiveChoice();
         if (selectedIndex >= 0) {
             this._setExplanationDivContent(selectedIndex);
+        } else {
+            this._explanationDiv.innerHTML = '';
         }
     }
 
