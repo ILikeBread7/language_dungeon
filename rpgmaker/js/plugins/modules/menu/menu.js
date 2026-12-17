@@ -616,6 +616,8 @@ function createItemsMenuEventListeners() {
             break;
             default: f.useInventoryItem(itemId);
         }
+
+        $f.unlockItem(itemId);
     });
 
     itemsMenu.element.addEventListener(ITEMS_MENU_EVENTS.ITEM_REGISTERED, event => {
