@@ -284,37 +284,47 @@ export function initializeMainMenu(container = document.body) {
     ItemsBringComponent.register();
     itemsBring = new HideableOpenable(new ItemsBringComponent());
     itemsBringSelectable = new SelectableItems(itemsBring.element);
-    itemsBring.element.addEventListener(ITEMS_BRING_EVENTS.ITEM_BRING_EXIT, event => {
+    itemsBring.element.addEventListener(ITEMS_BRING_EVENTS.ITEM_BRING_CONFIRM_CHOICES, event => {
         /** @type {[import('./components/items_choice_base.js').ItemChoice]} */
         const itemChoices = event.detail.items;
-        for (const itemChoice of itemChoices) {
-            const itemId = itemChoice.id;
+        const itemIds = itemChoices.map(choice => choice.id);
+        for (const itemId of itemIds) {
             const item = $dataItems[itemId];
             const amount = Number(item.multiple || 1);
             $gameParty.gainItem(item, amount);
         }
+        $nv.broughtItemIds = itemIds;
 
+        $ns.isItemsConfirmed = true;
         removeMenuBackdrop();
         itemsBring.closeAndHide();
         SceneManager.pop();
     });
-    itemsBring.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
+    itemsBring.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, event => {
         /** @type {import('./components/items_choice_base.js').ItemChoice} */
         const itemChoice = event.detail.item;
         if (!itemChoice.available) {
             SoundManager.playBuzzer();
         }
     });
+    itemsBring.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
+        $ns.isItemsConfirmed = false;
+        removeMenuBackdrop();
+        itemsBring.closeAndHide();
+        SceneManager.pop();
+    });
 
     ItemsShopComponent.register();
     itemsShop = new HideableOpenable(new ItemsShopComponent());
     itemsShopSelectable = new SelectableItems(itemsShop.element);
-    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
-        removeMenuBackdrop();
-        itemsShop.closeAndHide();
-        SceneManager.pop();
-    });
-    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
+    for (const exitEvent of [ ITEMS_CHOICE_EVENTS.ITEM_EXIT, ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CHOICES ]) {
+        itemsShop.element.addEventListener(exitEvent, () => {
+            removeMenuBackdrop();
+            itemsShop.closeAndHide();
+            SceneManager.pop();
+        });
+    }
+    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, event => {
         /** @type {import('./components/items_shop.js').ItemShopChoice} */
         const choice = event.detail.item;
         if (choice.available && !choice.bought && choice.price <= $gameParty.gold()) {
@@ -1101,6 +1111,7 @@ export class Scene_ItemsBring extends Scene_CustomMenuBase {
 
         itemsBring.element.itemsBringComponentSetItems({
             itemLimit: 3,
+            selectedItemIds: $nv.broughtItemIds,
             items: getItemsForBring()
         });
 

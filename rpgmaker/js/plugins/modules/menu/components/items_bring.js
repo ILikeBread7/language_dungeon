@@ -1,12 +1,12 @@
 import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
 
 /**
- * @typedef {{ items: [[import('./items_choice_base.js').ItemChoice]], itemLimit: number }} ItemBringChoices
+ * @typedef {{ items: [[import('./items_choice_base.js').ItemChoice]], itemLimit: number, selectedItemIds?: [number] }} ItemBringChoices
  */
 
 export const ITEMS_BRING_EVENTS = /** @type {const} */ Object.freeze({
     ITEM_BRING_CONFIRM: 'itembringconfirm',
-    ITEM_BRING_EXIT: 'itembringexit'
+    ITEM_BRING_CONFIRM_CHOICES: 'itembringconfirmchoices'
 });
 
 export class ItemsBringComponent extends ItemsChoiceBaseComponent {
@@ -39,23 +39,34 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
          * @type {Set<import('./items_choice_base.js').ItemChoice>}
          */
         this._selectedItems = new Set();
+        if (choices.selectedItemIds) {
+            const items = choices.items.flat();
+            for (const itemId of choices.selectedItemIds) {
+                const itemChoice = items.find(item => item.id === itemId);
+                this._confirmItem(itemChoice);
+            }
+        }
     }
 
-    itemsChoiceComponentExit() {
-        super.itemsChoiceComponentExit();
-        this.dispatchEvent(new CustomEvent(ITEMS_BRING_EVENTS.ITEM_BRING_EXIT, { detail: { items: [ ...this._selectedItems ] } }));
-    }
-
-    _confirmItem() {
-        super._confirmItem();
-
+    /**
+     * Protected, overridden
+     */
+    _confirmSelectedItem() {
+        super._confirmSelectedItem();
         const item = this._getCurrentSelectedItem();
+        this._confirmItem(item);
+    }
 
-        if (!item.available) {
+    /**
+     * 
+     * @param {import('./items_choice_base.js').ItemChoice?} item 
+     */
+    _confirmItem(item) {
+        if (!item || !item.available) {
             return;
         }
 
-        const element = this._getCurrentSelectedItemElement();
+        const element = this._findItemElementByItemId(item.id);
 
         if (this._selectedItems.has(item)) {
             this._selectedItems.delete(item);
@@ -65,9 +76,33 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
         
         if (this._selectedItems.size < this._itemLimit) {
             this._selectedItems.add(item);
-            element.dataset.chosen = 'chosen';
+            this._setElementChosen(element);
             return;
         }
+    }
+
+    /**
+     * 
+     * @param {number} itemId 
+     * @returns 
+     */
+    _findItemElementByItemId(itemId) {
+        return this._itemsContainer.querySelector(`[data-item-id="${itemId}"]`);
+    }
+
+    /**
+     * Protected, overriden
+     */
+    _confirmChoices() {
+        this.dispatchEvent(new CustomEvent(ITEMS_BRING_EVENTS.ITEM_BRING_CONFIRM_CHOICES, { detail: { items: [ ...this._selectedItems ] } }));
+    }
+
+    /**
+     * 
+     * @param {HTMLElement} element 
+     */
+    _setElementChosen(element) {
+        element.dataset.chosen = 'chosen';
     }
 
 }

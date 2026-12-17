@@ -29,11 +29,11 @@ export class SelectableItems {
     }
 
     confirmCurrent() {
-        this._choice.itemsChoiceComponentConfirm();
+        this._choice.itemsChoiceComponentConfirmCurrent();
     }
 
     cancel() {
-        this._choice.itemsChoiceComponentExit();
+        this._choice.itemsChoiceComponentCancel();
     }
 
 }

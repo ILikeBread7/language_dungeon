@@ -12,7 +12,7 @@ ItemsShopComponent.register();
 const choice = new ItemsShopComponent();
 
 document.body.appendChild(choice);
-choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
+choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, event => {
     console.log(event.detail.item);
 });
 choice.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_EXIT, event => {
@@ -46,7 +46,7 @@ const keyListeners = {
     'ArrowRight': () => choice.itemsChoiceComponentNextColumn(),
     'ArrowUp': () => choice.itemsChoiceComponentPreviousRow(),
     'ArrowDown': () => choice.itemsChoiceComponentNextRow(),
-    'Enter': () => choice.itemsChoiceComponentConfirm()
+    'Enter': () => choice.itemsChoiceComponentConfirmCurrent()
 };
 document.addEventListener('keydown', event => {
     const listener = keyListeners[event.key];

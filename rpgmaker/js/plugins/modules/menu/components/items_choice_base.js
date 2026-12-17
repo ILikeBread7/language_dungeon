@@ -7,7 +7,8 @@ import { PromiseResolve } from '../../common/helpers/promise_resolve.js';
  */
 
 export const ITEMS_CHOICE_EVENTS = /** @type {const} */ Object.freeze({
-    ITEM_CONFIRM: 'itemconfirm',
+    ITEM_CONFIRM_CURRENT: 'itemconfirmcurrent',
+    ITEM_CONFIRM_CHOICES: 'itemconfirmchoices',
     ITEM_EXIT: 'itemexit'
 });
 
@@ -103,7 +104,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         this._confirm = document.createElement('div');
         this._confirm.classList.add(CONFIRM_CSS_CLASS);
-        this._confirm.innerHTML = 'Exit';
+        this._confirm.innerHTML = 'Confirm';
         this._addConfirmEventListeners();
 
         this._explanationDiv = document.createElement('div');
@@ -127,6 +128,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
      */
     itemsChoiceComponentSetItems(choices) {
         let firstItem;
+        let lastSelectedItem;
         this._itemsContainer.innerHTML = '';
         choices.items.forEach((column, columnIndex) => {
             const columnElement = document.createElement('div');
@@ -137,8 +139,12 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
                 itemElement.classList.add(ITEM_CSS_CLASS);
                 itemElement.dataset.columnIndex = columnIndex;
                 itemElement.dataset.rowIndex = rowIndex;
+                itemElement.dataset.itemId = item.id;
                 if (!item.available) {
                     itemElement.dataset.disabled = 'disabled';
+                }
+                if (!lastSelectedItem && this._selected && this._selected.column === columnIndex && this._selected.row === rowIndex) {
+                    lastSelectedItem = itemElement;
                 }
                 this._setItemChoiceElementProperties(item, itemElement);
                 itemElement.innerHTML = item.icon;
@@ -149,10 +155,10 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         });
 
         this._items = choices.items;
-        if (this._selected) {
-            this._selectItemBySelectedIndexes();
+        if (this._selected && !lastSelectedItem) {
+            this._selectConfirm();
         } else {
-            this._selectItem(firstItem);
+            this._selectItem(lastSelectedItem || firstItem);
         }
     }
 
@@ -223,25 +229,32 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
         this._selectItemBySelectedIndexes();
     }
 
-    itemsChoiceComponentConfirm() {
+    itemsChoiceComponentConfirmCurrent() {
         if (this._isConfirmSelected()) {
-            this.itemsChoiceComponentExit();
+            this._confirmChoices();
             return;
         }
 
-        this._confirmItem();
+        this._confirmSelectedItem();
     }
 
     /**
      * Protected, can be overriden
      */
-    _confirmItem() {
+    _confirmSelectedItem() {
         const item = this._getCurrentSelectedItem();
-        this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, { detail: { item } }));
+        this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, { detail: { item } }));
     }
 
-    itemsChoiceComponentExit() {
+    itemsChoiceComponentCancel() {
         this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_EXIT));
+    }
+
+    /**
+     * Protected, can be overriden
+     */
+    _confirmChoices() {
+        this.dispatchEvent(new CustomEvent(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CHOICES));
     }
 
     /**
@@ -303,7 +316,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         itemElement.addEventListener('click', event => {
             this._selectItem(itemElement);
-            this.itemsChoiceComponentConfirm();
+            this.itemsChoiceComponentConfirmCurrent();
         });
     }
 
@@ -318,7 +331,7 @@ export class ItemsChoiceBaseComponent extends BaseComponent {
 
         this._confirm.addEventListener('click', event => {
             this._selectConfirm();
-            this.itemsChoiceComponentConfirm();
+            this.itemsChoiceComponentConfirmCurrent();
         });
     }
 
