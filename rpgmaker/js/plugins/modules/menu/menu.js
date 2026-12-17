@@ -316,7 +316,7 @@ export function initializeMainMenu(container = document.body) {
     });
     itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM, event => {
         /** @type {import('./components/items_shop.js').ItemShopChoice} */
-        const choice = event.detail;
+        const choice = event.detail.item;
         if (choice.available && !choice.bought && choice.price <= $gameParty.gold()) {
             $gameParty.loseGold(choice.price);
             const boughtItems = $nv.boughtItems;
@@ -324,7 +324,6 @@ export function initializeMainMenu(container = document.body) {
             SoundManager.playShop();
             itemsShop.element.itemsShopComponentSetItems({
                 gold: $gameParty.gold(),
-                preserveSelected: true,
                 items: getItemsForShop()
             });
         } else {
