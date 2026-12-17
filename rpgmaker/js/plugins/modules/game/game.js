@@ -1,6 +1,7 @@
 import { FullGamelogComponent } from '../common/components/full_gamelog_component.js';
 import { GamelogComponent } from '../common/components/gamelog_component.js';
 import { HideableOpenable } from '../common/helpers/hideable_openable.js';
+import { getIcon } from '../message/components/utils.js';
 import { DungeonHudComponent } from './components/dungeon_hud.js';
 import { NotificationBoxComponent } from './components/notification_box.js';
 import { WaitHelpComponent } from './components/wait_help.js';
@@ -28,7 +29,7 @@ let waitHelp;
 /**
  * @type {NotificationBoxComponent}
  */
-let expGoldNotification;
+let notification;
 
 /**
  * @type {NotificationBoxComponent}
@@ -96,10 +97,7 @@ export function initializeGame(container = document.body) {
             if (itemId) {
                 const item = $dataItems[itemId];
                 const iconIndex = item.iconIndex;
-                const ICON_COLUMNS = 16;
-                const iconX = iconIndex % ICON_COLUMNS;
-                const iconY = Math.floor(iconIndex / ICON_COLUMNS);
-                itemHtml = `<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div>`;
+                itemHtml = getIcon(iconIndex);
             }
             waitHelp.waitHelpComponentSetContent([
                 { key: 'Z', html: itemHtml },
@@ -116,14 +114,14 @@ export function initializeGame(container = document.body) {
 
     const NOTIFICATION_DURATION = 3000;
 
-    let expGoldNotificationHideTimeout;
+    let notificationHideTimeout;
     NotificationBoxComponent.register();
-    expGoldNotification = new NotificationBoxComponent();
-    expGoldNotification.classList.add('exp-gold', HIDDEN_CSS_CLASS);
-    container.appendChild(expGoldNotification);
-    window.$expGold = {
-        show(word, level, gold, plusGold) {
-            expGoldNotification.notificationBoxComponentSetContent(/*html*/`
+    notification = new NotificationBoxComponent();
+    notification.classList.add('notification', HIDDEN_CSS_CLASS);
+    container.appendChild(notification);
+    window.$notification = {
+        showExpGold(word, level, gold, plusGold) {
+            notification.notificationBoxComponentSetContent(/*html*/`
                 ${word}: Level
                 <span class="level-container">
                     <div class="old-level">${level}</div>
@@ -136,16 +134,25 @@ export function initializeGame(container = document.body) {
                     <span class="plus-gold">${plusGold}</span>
                 </div>
             `);
-            expGoldNotification.classList.remove(HIDDEN_CSS_CLASS);
-            if (expGoldNotificationHideTimeout) {
-                clearTimeout(expGoldNotificationHideTimeout);
-            }
-            expGoldNotificationHideTimeout = setTimeout(() => {
-                expGoldNotification.classList.add(HIDDEN_CSS_CLASS);
-                expGoldNotificationHideTimeout = null;
-            }, NOTIFICATION_DURATION);
+            notificationHideTimeout = setNotificationShown(notification, notificationHideTimeout);
+        },
+        showUnlockItem(itemId) {
+            const data = $dataItems[itemId];
+            notification.notificationBoxComponentSetContent(/*html*/`
+                Unlocked item: ${data.name} ${getIcon(data.iconIndex)}<br>
+                ${data.name} is now available for purchase at the shop!
+            `);
+            notificationHideTimeout = setNotificationShown(notification, notificationHideTimeout);
         }
     };
+
+    function setNotificationShown(notification, timeout) {
+        notification.classList.remove(HIDDEN_CSS_CLASS);
+        clearTimeout(timeout);
+        return setTimeout(() => {
+            notification.classList.add(HIDDEN_CSS_CLASS);
+        }, NOTIFICATION_DURATION);
+    }
 
     let correctAnswerNotificationHideTimeout;
     NotificationBoxComponent.register();

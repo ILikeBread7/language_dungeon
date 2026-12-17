@@ -427,7 +427,7 @@ wait-help-component {
     }
 }
 
-notification-box-component.exp-gold {
+notification-box-component.notification {
     position: absolute;
     top: 0px;
     right: 0px;

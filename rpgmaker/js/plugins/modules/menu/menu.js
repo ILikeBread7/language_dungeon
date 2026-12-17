@@ -10,7 +10,7 @@ import { SelectableScrollableList } from '../common/helpers/selectable_scrollabl
 import { QuizComponent } from '../game/components/quiz.js';
 import { fullGamelog } from '../game/game.js';
 import { CHOICES_LIST_EVENTS, ChoicesListComponent } from '../message/components/choices_list.js';
-import { addChoiceIds, takeAreYouSure } from '../message/components/utils.js';
+import { addChoiceIds, getIcon, takeAreYouSure } from '../message/components/utils.js';
 import { ARE_YOU_SURE_IDS, AreYouSureComponent } from './components/are_you_sure.js';
 import { ITEMS_MENU_EVENTS, ItemsMenuComponent } from './components/items_menu.js';
 import { MainMenuComponent } from './components/main_menu.js';
@@ -718,6 +718,7 @@ function pickUpItem(itemId) {
         }
         $gameParty.gainItem(itemData, totalPickUpAmount);
         addItemPickUpLog(itemData.name, totalPickUpAmount);
+        $f.unlockItem(itemId);
     });
 }
 
@@ -1190,16 +1191,4 @@ function getItemsByCategory() {
     }
 
     return [ range, area, other ];
-}
-
-/**
- * 
- * @param {number} iconIndex 
- * @returns Icon as html string
- */
-function getIcon(iconIndex) {
-    const ICON_COLUMNS = 16;
-    const iconX = iconIndex % ICON_COLUMNS;
-    const iconY = Math.floor(iconIndex / ICON_COLUMNS);
-    return /*html*/`<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div>`;
 }

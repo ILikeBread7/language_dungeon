@@ -218,3 +218,15 @@ export function setOptionElementAvailability(option, element) {
 export function countDecimals(value) {
     return String(value).split('.')[1]?.length || 0;
 }
+
+/**
+ * 
+ * @param {number} iconIndex 
+ * @returns Icon as html string
+ */
+export function getIcon(iconIndex) {
+    const ICON_COLUMNS = 16;
+    const iconX = iconIndex % ICON_COLUMNS;
+    const iconY = Math.floor(iconIndex / ICON_COLUMNS);
+    return /*html*/`<div class="item-icon" style="--icon-x:${iconX};--icon-y:${iconY}"></div>`;
+}

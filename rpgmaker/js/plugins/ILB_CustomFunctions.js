@@ -1440,7 +1440,7 @@ var $f = $f || {};
                 $f.rememberProgress(enemyEvent.quiz.question, quizLevel, true);
                 const level = (goodAnswers.get(enemyEvent.quiz.question) || [ 0 ])[0];
                 const goldGained = 100 * (2 ** (level - 1));
-                $expGold.show(
+                $notification.showExpGold(
                     enemyEvent.quiz.question,
                     level,
                     $gameParty.gold(),
@@ -2379,6 +2379,16 @@ var $f = $f || {};
 
     function getRealEventDirection(event) {
         return event._diagonal || event.direction();
+    }
+
+    $f.unlockItem = itemId => {
+        const data = $dataItems[itemId];
+        if (!data.meta.category || $nv.unlockedItems[itemId]) {
+            return;
+        }
+
+        $nv.unlockedItems[itemId] = true;
+        $notification.showUnlockItem(itemId);
     }
 
 })();
