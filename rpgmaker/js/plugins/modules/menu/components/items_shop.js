@@ -1,7 +1,8 @@
-import { ITEM_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
+import { getIcon } from '../../message/components/utils.js';
+import { ITEM_CSS_CLASS, ITEM_HEADLINES_CSS_CLASS, ITEMS_CONTAINER_CSS_CLASS, ItemsChoiceBaseComponent } from './items_choice_base.js';
 
 /**
- * @typedef { import('./items_choice_base.js').ItemChoice & { bought: boolean price: number } } ItemShopChoice
+ * @typedef { import('./items_choice_base.js').ItemChoice & { bought: boolean price: number, variable?: string } } ItemShopChoice
  * @typedef {{ items: [[ItemShopChoice]], gold: number }} ItemShopChoices
  */
 
@@ -26,7 +27,22 @@ export class ItemsShopComponent extends ItemsChoiceBaseComponent {
             }
 
             ${super.componentCssStyle}
+
+            ${this.componentTagName} {
+                & .${ITEM_HEADLINES_CSS_CLASS},
+                & .${ITEMS_CONTAINER_CSS_CLASS} {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
         `;
+    }
+
+    constructor() {
+        super();
+
+        const upgradesHeadline = document.createElement('div');
+        upgradesHeadline.innerHTML = 'Upgrade';
+        this._itemHeadlines.appendChild(upgradesHeadline);
     }
 
     /**

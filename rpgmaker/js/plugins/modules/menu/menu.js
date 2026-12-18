@@ -329,9 +329,8 @@ export function initializeMainMenu(container = document.body) {
         /** @type {import('./components/items_shop.js').ItemShopChoice} */
         const choice = event.detail.item;
         if (choice.available && !choice.bought && choice.price <= $gameParty.gold()) {
-            const itemData = $dataItems[choice.id];
             const surePromise = takeAreYouSure(areYouSure, {
-                explanation: /*html*/`${getIcon(itemData.iconIndex)}<br>Are you sure you want to buy ${choice.name} for <span class="gold">${choice.price}</span>?`
+                explanation: /*html*/`${choice.icon}<br>Are you sure you want to buy ${choice.name} for <span class="gold">${choice.price}</span>?`
             });
 
             itemsShop.element.classList.add(NO_POINTER_EVENTS_CSS_CLASS);
@@ -345,8 +344,13 @@ export function initializeMainMenu(container = document.body) {
             }
 
             $gameParty.loseGold(choice.price);
-            const boughtItems = $nv.boughtItems;
-            boughtItems[choice.id] = true;
+            if (choice.variable) {
+                $nv[choice.variable]++;
+            } else {
+                const boughtItems = $nv.boughtItems;
+                boughtItems[choice.id] = true;
+            }
+
             SoundManager.playShop();
             itemsShop.element.itemsShopComponentSetItems({
                 gold: $gameParty.gold(),
@@ -1129,7 +1133,7 @@ export class Scene_ItemsBring extends Scene_CustomMenuBase {
         super.start();
 
         itemsBring.element.itemsBringComponentSetItems({
-            itemLimit: 3,
+            itemLimit: Math.min($nv.itemLimit, $nv.bagSpace),
             selectedItemIds: $nv.broughtItemIds,
             items: getItemsForBring()
         });
@@ -1180,6 +1184,27 @@ function getItemsForShop() {
             item.bought = !!boughtItems[item.id];
         }
     }
+
+    items.push([
+        {
+            id: -1,
+            variable: 'bagSpace',
+            name: 'Bag upgrade',
+            explanation: /*html*/`Gives 1 more bag space<br>Currently: ${$nv.bagSpace}`,
+            icon: getIcon(209),
+            price: 100 * (2 ** $nv.bagSpace),
+            available: true
+        },
+        {
+            id: -2,
+            variable: 'itemLimit',
+            name: 'Item bring upgrade',
+            explanation: /*html*/`Gives 1 more slot for items that can be brought to the dungeon<br>Currently: ${$nv.itemLimit}`,
+            icon: getIcon(89),
+            price: 100 * (2 ** $nv.itemLimit),
+            available: true
+        }
+    ]);
     return items;
 }
 

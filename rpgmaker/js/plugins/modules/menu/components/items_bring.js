@@ -9,6 +9,8 @@ export const ITEMS_BRING_EVENTS = /** @type {const} */ Object.freeze({
     ITEM_BRING_CONFIRM_CHOICES: 'itembringconfirmchoices'
 });
 
+export const FULLY_SELECTED_CSS_CLASS = 'fully-selected';
+
 export class ItemsBringComponent extends ItemsChoiceBaseComponent {
 
     static get componentDefaultTagName() {
@@ -21,6 +23,10 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
                 & .${ITEM_CSS_CLASS}[data-chosen="chosen"] {
                     color: red;
                     background: aqua;
+                }
+
+                & .${FULLY_SELECTED_CSS_CLASS} {
+                    color: green;
                 }
             }
 
@@ -46,6 +52,7 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
                 this._confirmItem(itemChoice);
             }
         }
+        this._updateInfo();
     }
 
     /**
@@ -71,14 +78,12 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
         if (this._selectedItems.has(item)) {
             this._selectedItems.delete(item);
             element.removeAttribute('data-chosen');
-            return;
-        }
-        
-        if (this._selectedItems.size < this._itemLimit) {
+        } else if (this._selectedItems.size < this._itemLimit) {
             this._selectedItems.add(item);
             this._setElementChosen(element);
-            return;
         }
+
+        this._updateInfo();
     }
 
     /**
@@ -103,6 +108,12 @@ export class ItemsBringComponent extends ItemsChoiceBaseComponent {
      */
     _setElementChosen(element) {
         element.dataset.chosen = 'chosen';
+    }
+
+    _updateInfo() {
+        const selected = this._selectedItems.size;
+        const limit = this._itemLimit;
+        this._infoDiv.innerHTML = /*html*/`<span class="${selected >= limit ? FULLY_SELECTED_CSS_CLASS : ''}">Currently brought: ${selected} / ${limit}</span>`;
     }
 
 }

@@ -1832,7 +1832,7 @@ var $f = $f || {};
     }
 
     $f.getBagLimit = () => {
-        return 5;
+        return $nv.bagSpace;
     }
 
     const _Game_Party_consumeItem = Game_Party.prototype.consumeItem;
