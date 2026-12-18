@@ -216,6 +216,7 @@ const OPTIONS_MENU_CHOICES = [
     }
 ];
 
+const NO_POINTER_EVENTS_CSS_CLASS = 'no-pointer-events';
 let selectedSavefileId = null;
 
 /**
@@ -324,10 +325,25 @@ export function initializeMainMenu(container = document.body) {
             SceneManager.pop();
         });
     }
-    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, event => {
+    itemsShop.element.addEventListener(ITEMS_CHOICE_EVENTS.ITEM_CONFIRM_CURRENT, async event => {
         /** @type {import('./components/items_shop.js').ItemShopChoice} */
         const choice = event.detail.item;
         if (choice.available && !choice.bought && choice.price <= $gameParty.gold()) {
+            const itemData = $dataItems[choice.id];
+            const surePromise = takeAreYouSure(areYouSure, {
+                explanation: /*html*/`${getIcon(itemData.iconIndex)}<br>Are you sure you want to buy ${choice.name} for <span class="gold">${choice.price}</span>?`
+            });
+
+            itemsShop.element.classList.add(NO_POINTER_EVENTS_CSS_CLASS);
+            selectable = new SelectableChoicesList(areYouSure.element.choicesList);
+            const sure = await surePromise;
+            selectable = itemsShopSelectable;
+            itemsShop.element.classList.remove(NO_POINTER_EVENTS_CSS_CLASS);
+            if (sure.id !== ARE_YOU_SURE_IDS.YES) {
+                SoundManager.playCancel();
+                return;
+            }
+
             $gameParty.loseGold(choice.price);
             const boughtItems = $nv.boughtItems;
             boughtItems[choice.id] = true;
@@ -1130,6 +1146,7 @@ export class Scene_ItemsShop extends Scene_CustomMenuBase {
     start() {
         super.start();
 
+        itemsShop.element.classList.remove(NO_POINTER_EVENTS_CSS_CLASS);
         itemsShop.element.itemsShopComponentSetItems({
             gold: $gameParty.gold(),
             items: getItemsForShop()

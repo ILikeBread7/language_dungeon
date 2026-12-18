@@ -1,6 +1,7 @@
 body {
     overflow: hidden;
     margin: 0px;
+    --menu-background-color: rgba(0, 0, 0, 0.6);
 }
 
 #ErrorPrinter:empty {
@@ -46,7 +47,7 @@ message-box-component.whole-screen {
     --lines-per-screen: 32;
 
     & .message-box {
-        background: rgba(0, 0, 0, 0.6);
+        background: var(--menu-background-color);
     }
 }
 
@@ -130,14 +131,7 @@ openable-component[data-target-state="closed"] main-menu-component .explanation 
 }
 
 .menu-backdrop {
-    background-color: rgba(0, 0, 0, 0.6);
-}
-
-.item-use-dialog .explanation {
-    top: initial;
-    bottom: anchor(--choices-list top);
-    height: fit-content;
-    padding: 1lh 0;
+    background-color: var(--menu-background-color);
 }
 
 .item-icon {
@@ -378,7 +372,7 @@ full-gamelog-component {
 }
 
 hideable-component:has(quiz-component) {
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--menu-background-color);
     color: white;
 }
 
@@ -502,7 +496,7 @@ notification-box-component.notification {
 
 notification-box-component.correct-answer {
     opacity: 1;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--menu-background-color);
     text-align: center;
     width: 100%;
     padding: 1em;
@@ -524,4 +518,17 @@ notification-box-component.correct-answer {
     & .answer {
         color: limegreen;
     }
+}
+
+.no-pointer-events {
+    pointer-events: none;
+}
+
+#components-container:has(hideable-component[data-state="shown"] items-shop-component) hideable-component:not([data-exit="exit"]):has(are-you-sure-component) .explanation,
+.item-use-dialog .explanation {
+    top: initial;
+    bottom: anchor(--choices-list top);
+    height: fit-content;
+    padding: 1lh 0;
+    background: hsla(59deg, 50%, 80%, 0.5);
 }
