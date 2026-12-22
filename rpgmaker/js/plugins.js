@@ -12,6 +12,8 @@ var $plugins =
 {"name":"ILB_QuickTest","status":false,"description":"Auto starts the game","parameters":{}},
 {"name":"SAN_MapGenerator","status":true,"description":"自動マップ生成 1.1.9\n自動的にマップを生成しイベントを配置します。","parameters":{"WallHight":"1","MinRoomSize":"4","MaxRoomSize":"10","MinRooms":"5","MaxRooms":"7","ShowOuterWall":"OFF"}},
 {"name":"VE_DiagonalMovement","status":true,"description":"v1.00 - Allows diagonal movement for player and events.","parameters":{"Diagonal Adjust":"true","Diagonal Events":"true","Diagonal Fix":"false","Diagonal Trigger":"true","Corner Passability":"false\r"}},
+{"name":"ILB_CustomFunctionsItemData","status":true,"description":"Exposes a global object $f to store custom functions for use in script calls.","parameters":{}},
+{"name":"ILB_CustomFunctionsEnemyData","status":true,"description":"Exposes a global object $f to store custom functions for use in script calls.","parameters":{}},
 {"name":"ILB_CustomFunctions","status":true,"description":"Exposes a global object $f to store custom functions for use in script calls.","parameters":{}},
 {"name":"SimpleDungeonMinimap","status":true,"description":"Dungeon Minimap (SAN_MapGenerator) – PMD Style\nClean ES6 version + enemies + items","parameters":{"Tile size":"10","Event show distance":"3","X offset":"0","Y offset":"0"}},
 {"name":"JKL_PersistentData","status":true,"description":"Jackkel's Persistent Data Plugin (v5)","parameters":{"Persistent Switches":"","Save Switches when Set":"","Persistent Variables":"10","Save Variables when Set":""}},

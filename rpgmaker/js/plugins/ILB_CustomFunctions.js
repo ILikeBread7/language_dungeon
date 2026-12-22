@@ -401,10 +401,10 @@ var $f = $f || {};
                     const bossType = $f.getBoss();
                     enemyType = {
                         type: bossType,
-                        data: ENEMY_DATA.get(bossType)
+                        data: $f.ENEMY_DATA.get(bossType)
                     };
                 } else {
-                    enemyType = getRandomEnemyTypeWithData();
+                    enemyType = $f.getRandomEnemyTypeWithData();
                 }
 
                 event.quiz.enemyType = enemyType.type;
@@ -1464,7 +1464,7 @@ var $f = $f || {};
         enemyEvent.quiz.hp -= damage;
         enemyEvent.quiz.isHit = true;
         if (enemyEvent.quiz.hp <= 0) {
-            const dungeonLevelEnemies = DUNGEON_DATA[$nv.dungeonLevel - 1]?.enemies || [];
+            const dungeonLevelEnemies = $f.DUNGEON_DATA[$nv.dungeonLevel - 1]?.enemies || [];
             const dungeonEnemyData = dungeonLevelEnemies.find(data => data.type === enemyEvent.quiz.enemyType);
             const dropRate = dungeonEnemyData?.dropRate || 0;
             
@@ -1472,7 +1472,7 @@ var $f = $f || {};
                 $f.placePortal(enemyEvent.x, enemyEvent.y);
             } else if (Math.random() < dropRate) {
                 const floor = $nv.currentFloor;
-                const dropItemData = dungeonEnemyData.dropItems.find(item => checkRate(item.rate, floor));
+                const dropItemData = dungeonEnemyData.dropItems.find(item => $f.checkRate(item.rate, floor));
                 $f.placeItemEvent(enemyEvent.x, enemyEvent.y, dropItemData.item, randomDropAmount(dropItemData));
             }
             $gameMap.eraseEvent(enemyEvent.eventId());
@@ -1944,90 +1944,7 @@ var $f = $f || {};
         return 5 + Math.floor($nv.currentFloor ** 0.75);
     };
 
-    const ENEMY_TYPES = Object.freeze({
-        ZAKO: 'zako',
-
-        BAT: 'bat',
-        EXPLODES: 'explodes',
-        AREA: 'area',
-        FORMS: 'forms',
-        ARCHER: 'archer',
-        AREA_ATTACKS: 'areaAttacks',
-        TELEPORTS: 'teleports'
-    });
-    
-    const BOSS_TYPES = Object.freeze({
-        BOSS: 'boss'
-    });
-
-    const ENEMY_DATA = new Map([
-        [ ENEMY_TYPES.ZAKO, { maxHp: 30, attack: 10, defense: 1 } ],
-
-        [ ENEMY_TYPES.BAT, { maxHp: 30, attack: 20, defense: 1, countersArrows: true } ],
-        [ ENEMY_TYPES.EXPLODES, { maxHp: 40, attack: 15, defense: 1, explodes: true, avoidsArrows: 10 } ],
-        [ ENEMY_TYPES.AREA, { maxHp: 40, attack: 15, defense: 1, countersArea: true } ],
-        [ ENEMY_TYPES.FORMS, {
-            maxHp: 50, attack: 10, defense: 1, hasSpecialMovement: true,
-            forms: {
-                test1: { attack: 20, defense: 2 },
-                test2: { attack: 5, defense: 0.5 }
-            }
-        } ],
-        [ ENEMY_TYPES.ARCHER, { maxHp: 40, attack: 15, defense: 1, shootsArrows: true, avoidsArrows: -15 } ],
-        [ ENEMY_TYPES.AREA_ATTACKS, { maxHp: 40, attack: 15, defense: 1, areaAttacks: true, avoidsArrows: 10 } ],
-        [ ENEMY_TYPES.TELEPORTS, { maxHp: 60, attack: 15, defense: 1, teleports: true } ],
-
-        [ BOSS_TYPES.BOSS, { maxHp: 80, attack: 30, defense: 0.8, hasSpecialMovement: true } ]
-    ]);
-
-    const ENEMY_TYPE_TO_INDEX_MAP = [ ...Object.values(ENEMY_TYPES), ...Object.values(BOSS_TYPES) ]
-        .reduce((acc, curr, index) => {
-            acc.set(curr, index);
-            return acc;
-        }, new Map());
-
-    $f.getEnemyData = enemyEvent => {
-        const data = ENEMY_DATA.get(enemyEvent.quiz.enemyType);
-        const form = enemyEvent.quiz.form;
-        if (data?.forms?.[form]) {
-            return { ...data, ...data.forms[form] };
-        }
-        return data;
-    }
-
-    function getRandomEnemyTypeWithData() {
-        const level = $nv.dungeonLevel;
-        const floor = $nv.currentFloor;
-        
-        // fallback for testing
-        if (!DUNGEON_DATA[level - 1]) {
-            const types = Object.values(ENEMY_TYPES);
-            const randomType = types[Math.floor(Math.random() * types.length)];
-            return getEnemyTypeWithData(randomType);
-        }
-
-        const type = getRandomEnemyTypeByDungeonLevel(level, floor);
-        return getEnemyTypeWithData(type);
-    }
-
-    function getEnemyTypeWithData(type) {
-        return { type, data: ENEMY_DATA.get(type) };
-    }
-
-    /**
-     * 
-     * @param {number} level 
-     * @param {number} floor 
-     */
-    function getRandomEnemyTypeByDungeonLevel(level, floor) {
-        const enemies = DUNGEON_DATA[level - 1].enemies;
-        return enemies.find(enemy => {
-            const rate = enemy.rate;
-            return checkRate(rate, floor);
-        }).type;
-    }
-
-    function checkRate(rate, floor) {
+    $f.checkRate = (rate, floor) => {
         if (!rate) {
             return true;
         }
@@ -2039,72 +1956,11 @@ var $f = $f || {};
         return Math.random() < rate(floor);
     }
 
-    const DUNGEON_DATA = [
-        {
-            floors: 2,
-            enemies: [
-                { type: ENEMY_TYPES.ZAKO, dropRate: 0.1, dropItems: [ { item: 'potion' } ] }
-            ],
-            boss: BOSS_TYPES.BOSS
-        },
-        {
-            floors: 4,
-            enemies: [
-                { type: ENEMY_TYPES.ZAKO, dropRate: 0.2, dropItems: [ { item: 'potion' } ] }
-            ],
-            bossFloors: [
-                { floor: 2, boss: BOSS_TYPES.BOSS },
-                { floor: 4, boss: BOSS_TYPES.BOSS }
-            ]
-        }
-    ];
-    
-    function isBossFloor(level, floor) {
-        const dungeonData = DUNGEON_DATA[level - 1];
-        
-        // fallback for testing
-        if (!dungeonData) {
-            return 1;
-        }
-
-        const bossFloors = dungeonData.bossFloors;
-        if (!bossFloors) {
-            return dungeonData.floors === floor;
-        }
-
-        return bossFloors.some(bossFloor => bossFloor.floor === floor);
-    }
-    $f.isBossFloor = () => isBossFloor($nv.dungeonLevel, $nv.currentFloor);
-    
-    function isMaxFloor(level, floor) {
-        const dungeonData = DUNGEON_DATA[level - 1];
-        
-        // fallback for testing
-        if (!dungeonData) {
-            return 1;
-        }
-
-        return floor >= dungeonData.floors;
-    }
-    $f.isMaxFloor = () => isMaxFloor($nv.dungeonLevel, $nv.currentFloor);
-
-    function getBoss(level, floor) {
-        const dungeonData = DUNGEON_DATA[level - 1];
-        
-        // fallback for testing
-        if (!dungeonData) {
-            return BOSS_TYPES.BOSS;
-        }
-
-        const boss = dungeonData.boss;
-        if (boss) {
-            return boss;
-        }
-
-        const bossFloors = dungeonData.bossFloors;
-        return bossFloors.find(bossFloor => bossFloor.floor === floor).boss;
-    }
-    $f.getBoss = () => getBoss($nv.dungeonLevel, $nv.currentFloor);
+    const ENEMY_TYPE_TO_INDEX_MAP = [ ...Object.values($f.ENEMY_TYPES), ...Object.values($f.BOSS_TYPES) ]
+        .reduce((acc, curr, index) => {
+            acc.set(curr, index);
+            return acc;
+        }, new Map());
 
     const _Game_Event_findProperPageIndex = Game_Event.prototype.findProperPageIndex;
     Game_Event.prototype.findProperPageIndex = function() {
@@ -2244,7 +2100,7 @@ var $f = $f || {};
                     continue;
                 }
 
-                spawnEnemy(baseEnemyEvent, getRandomEnemyTypeWithData(), x, y);
+                spawnEnemy(baseEnemyEvent, $f.getRandomEnemyTypeWithData(), x, y);
                 break;
             } while(retries-- > 0);
         }
@@ -2321,54 +2177,6 @@ var $f = $f || {};
         return isPassable(arrowEvent.x, arrowEvent.y, getRealEventDirection(arrowEvent));
     };
 
-    /**
-     * 
-     * @param {{meta: { item: string }}} itemEventData 
-     * @returns 
-     */
-    $f.itemRateRoom = itemEventData => {
-        // return 1;   // For testing
-
-        const itemName = itemEventData.meta.item;
-
-        if ($ns.isBossFloor) {
-            return 0;
-        }
-
-        const level = $nv.dungeonLevel;
-        const levelItems = DUNGEON_ITEMS[level - 1];
-        
-        // fallback for testing
-        if (!levelItems) {
-            return 0.1;
-        }
-
-        const rate = levelItems.get(itemName);
-        if (!rate) {
-            return 0;
-        }
-        
-        if (typeof rate === 'number') {
-            return rate;
-        }
-
-        const floor = $nv.currentFloor;
-        return rate(floor);
-    }
-
-    const DUNGEON_ITEMS = [
-        new Map([
-            [ 'potion', 0.1 ],
-            [ 'power', 0.1 ],
-            [ 'defense', 0.1 ]
-        ]),
-        new Map([
-            [ 'potion', 0.2 ],
-            [ 'power', 0.2 ],
-            [ 'defense', 0.2 ]
-        ])
-    ];
-
     $f.applyPoison = (enemyEvent) => {
         const poisonStacks = $gameParty.numItems($dataItems[28]);
         enemyEvent.quiz.poison = Math.max(poisonStacks, enemyEvent.quiz.poison || 0);
@@ -2381,7 +2189,7 @@ var $f = $f || {};
             return;
         }
 
-        const enemyData = ENEMY_DATA.get(enemyEvent.quiz.enemyType);
+        const enemyData = $f.ENEMY_DATA.get(enemyEvent.quiz.enemyType);
         const maxHp = enemyData.maxHp;
         const poisonDamage = Math.max(Math.floor(maxHp * (0.05 * poisonStacks)), 1);
         $f.enemyHit(enemyEvent, poisonDamage);
