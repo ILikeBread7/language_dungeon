@@ -44,7 +44,7 @@ var $f = $f || {};
         ])
     ];
 
-        /**
+    /**
      * 
      * @param {{meta: { item: string }}} itemEventData 
      * @returns 

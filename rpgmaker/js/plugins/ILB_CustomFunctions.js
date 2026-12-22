@@ -26,6 +26,9 @@
 
 var $f = $f || {};
 
+let $nid = {};  // Named item data
+let $nii = {};  // Named item id
+
 (function () {
 
     $f.lambdas = $f.lambdas || {};
@@ -504,7 +507,7 @@ var $f = $f || {};
             const answer = $gameVariables.value(index);
             $gameVariables.setValue(index, /*html*/`<span style="color:${INCORRECT_COLOR}">${answer}</span>`);
         });
-        const numberOfHintItems = $gameParty.numItems($dataItems[12]);  // 12 = Hint item id
+        const numberOfHintItems = $gameParty.numItems($nid.hint);
         const incorrectAnswersToMark = Math.min(Math.max(-(goodAnswers.get(quiz.question) || [ 0 ])[0], 0) + numberOfHintItems, 2);
         for (let i = 0; i < incorrectAnswersToMark; i++) {
             const index = quiz.incorrect[i] + answerVarsOffset;
@@ -1484,7 +1487,7 @@ var $f = $f || {};
             }
         } else if (isCorrectAnswer) {
             if (!$ns.arrowHit && !$ns.areaAttack) {
-                const stunItemsNumber = $gameParty.numItems($dataItems[18]);
+                const stunItemsNumber = $gameParty.numItems($nid.stun);
                 enemyEvent.quiz.isStunned = Math.random() < $f.chanceCalc(0.1, stunItemsNumber);
             }
             $f.setEnemyText(enemyEvent);
@@ -1849,7 +1852,7 @@ var $f = $f || {};
     $f.addItemUsedLog = addItemUsedLog;
 
     $f.areaAttack = () => {
-        const areaAttackRange = 3 + $gameParty.numItems($dataItems[24]) * 2;
+        const areaAttackRange = 3 + $gameParty.numItems($nid.areaAttackRange) * 2;
         const enemies = findEnemiesInRangeSorted(areaAttackRange);
         enemies.forEach((enemy, index) => setTimeout(() => enemy.requestAnimation(1), index * 200));
         handleAreaAttackEnemies(enemies);
@@ -2121,7 +2124,7 @@ var $f = $f || {};
     }
 
     $f.damageToEnemy = (enemyData, isCriticalHit) => {
-        const powerBoosts = $gameParty.numItems($dataItems[19]);
+        const powerBoosts = $gameParty.numItems($nid.power);
         let attack = 20 * (1.2 ** powerBoosts);
         if (isCriticalHit) {
             attack *= 2;
@@ -2131,7 +2134,7 @@ var $f = $f || {};
     }
 
     $f.damageToPlayer = enemyData => {
-        const defenseBoosts = $gameParty.numItems($dataItems[21]);
+        const defenseBoosts = $gameParty.numItems($nid.defense);
         const defense =  0.8 ** defenseBoosts;
         const attack = enemyData.attack;
         return damageCalculation(attack, defense);
@@ -2178,7 +2181,7 @@ var $f = $f || {};
     };
 
     $f.applyPoison = (enemyEvent) => {
-        const poisonStacks = $gameParty.numItems($dataItems[28]);
+        const poisonStacks = $gameParty.numItems($nid.poison);
         enemyEvent.quiz.poison = Math.max(poisonStacks, enemyEvent.quiz.poison || 0);
     }
 
@@ -2233,7 +2236,7 @@ var $f = $f || {};
         return true;
     }
 
-    $f.enemyHitLanded = () => Math.random() > $f.chanceCalc(0.1, $gameParty.numItems($dataItems[13]));
+    $f.enemyHitLanded = () => Math.random() > $f.chanceCalc(0.1, $gameParty.numItems($nid.evasion));
 
     $f.teleportToPlayer = enemyEvent => {
         const enemy = enemyEvent;
@@ -2332,6 +2335,24 @@ var $f = $f || {};
 
         $nv.unlockedItems[itemId] = true;
         $notification.showUnlockItem(itemId);
+    }
+
+    const _DataManager_onLoad = DataManager.onLoad;
+    DataManager.onLoad = function(object) {
+        _DataManager_onLoad.call(DataManager, object);
+        if (object === $dataItems) {
+            $dataItems.forEach((item, index) => {
+                if (!item) {
+                    return;
+                }
+                const name = item.meta.itemName || item.meta.item;
+                if (!name) {
+                    return;
+                }
+                $nid[name] = item;
+                $nii[name] = index;
+            });
+        }
     }
 
 })();

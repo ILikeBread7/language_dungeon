@@ -386,7 +386,7 @@ Scene_Map.prototype.update = function() {
         const now = performance.now();
         selectable = quizSelectable;
         handleMenuInputs();
-        const criticalTimerBoosts = $gameParty.numItems($dataItems[20]);
+        const criticalTimerBoosts = $gameParty.numItems($nid.criticalTime);
         const timerSeconds = 5 + criticalTimerBoosts * 2; 
         criticalTimer -= (now - lastCriticalTimerUpdate) / 1000 / timerSeconds;
         quiz.element.quizComponentUpdateCriticalTimer(criticalTimer);
