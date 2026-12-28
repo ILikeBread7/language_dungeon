@@ -291,7 +291,7 @@ export function initializeMainMenu(container = document.body) {
         const itemIds = itemChoices.map(choice => choice.id);
         for (const itemId of itemIds) {
             const item = $dataItems[itemId];
-            const amount = Number(item.multiple || 1);
+            const amount = Number(item.meta.multiple || 1);
             $gameParty.gainItem(item, amount);
         }
         $nv.broughtItemIds = itemIds;
