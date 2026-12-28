@@ -70,6 +70,9 @@ export class OpenableComponent extends BaseComponent {
      */
     async _openableChangeState(currentState, targetState) {
         if (targetState === this.dataset.targetState) {
+            if (this._promise) {
+                return await this._promise;
+            }
             return;
         }
 
