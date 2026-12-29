@@ -1959,17 +1959,11 @@ let $nii = {};  // Named item id
         return Math.random() < rate(floor);
     }
 
-    const ENEMY_TYPE_TO_INDEX_MAP = [ ...Object.values($f.ENEMY_TYPES), ...Object.values($f.BOSS_TYPES) ]
-        .reduce((acc, curr, index) => {
-            acc.set(curr, index);
-            return acc;
-        }, new Map());
-
     const _Game_Event_findProperPageIndex = Game_Event.prototype.findProperPageIndex;
     Game_Event.prototype.findProperPageIndex = function() {
         const type = this.quiz?.enemyType;
         if (type) {
-            return ENEMY_TYPE_TO_INDEX_MAP.get(type);
+            return $f.ENEMY_TYPE_TO_INDEX_MAP.get(type);
         }
 
         return _Game_Event_findProperPageIndex.call(this);

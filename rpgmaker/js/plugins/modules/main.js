@@ -1,6 +1,8 @@
 import { initializeGame } from './game/game.js';
 import { initializeMainMenu } from './menu/menu.js';
 import { initializeAll } from './message/message.js';
+import { init as initItemData } from './gameData/itemData.js';
+import { init as initDungeonData } from './gameData/dungeonData.js';
 
 const componentsContainer = document.createElement('div');
 componentsContainer.id = 'components-container';
