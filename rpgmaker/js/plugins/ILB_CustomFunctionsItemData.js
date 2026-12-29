@@ -28,19 +28,23 @@ var $f = $f || {};
 
 (function () {
 
+    const POTION = 'potion';
+    const POWER = 'power';
+    const DEFENSE = 'defense';
+
     const DUNGEON_ITEMS = [
         // Dungeon 1
         new Map([
-            [ 'potion', 0.1 ],
-            [ 'power', 0.1 ],
-            [ 'defense', 0.1 ]
+            [ POTION, 0.1 ],
+            [ POWER, 0.1 ],
+            [ DEFENSE, 0.1 ]
         ]),
 
         // Dungeon 2
         new Map([
-            [ 'potion', 0.2 ],
-            [ 'power', 0.2 ],
-            [ 'defense', 0.2 ]
+            [ POTION, 0.2 ],
+            [ POWER, 0.2 ],
+            [ DEFENSE, 0.2 ]
         ])
     ];
 
