@@ -2030,19 +2030,18 @@ let $nii = {};  // Named item id
         return null;
     }
 
-    $f.generateDungeon = () => {
-        const height = 25 + $nv.currentFloor * 5;
-        const minRooms = Math.floor(3 + $nv.currentFloor * 0.5);
-        $gameMap.generateDungeon({
-            width: Math.floor(height * 5 / 3),
-            height,
-            minRooms,
-            maxRooms: Math.floor(minRooms * 5 / 3),
-            minRoomSize: Math.min(2 + Math.floor(Math.sqrt($nv.currentFloor)), 5),
-            maxRoomSize: Math.min(Math.floor(8 + $nv.currentFloor / 3), 15)
-        });
+    $f.generateDungeon = (dungeonLevel, currentFloor) => {
+        const dungeonData = { ...$f.DUNGEON_DATA[dungeonLevel - 1] };
+        for (const key of Object.keys(dungeonData)) {
+            if (typeof dungeonData[key] === 'function') {
+                dungeonData[key] = dungeonData[key](currentFloor);
+            }
+        }
+        dungeonData.width ??= Math.floor(dungeonData.height * 5 / 3);
 
-        const hasMonsterHouse = Math.random() < 0.25;
+        $gameMap.generateDungeon(dungeonData);
+
+        const hasMonsterHouse = Math.random() < (dungeonData.monsterHouse ?? 0);
         if (hasMonsterHouse) {
             const generator = $gameMap._mapGenerator;
             const { x: startX, y: startY } = generator._startXY;

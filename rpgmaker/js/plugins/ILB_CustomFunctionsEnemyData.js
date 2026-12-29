@@ -71,6 +71,11 @@ var $f = $f || {};
         // Dungeon 1
         {
             floors: 2,
+            height: 30,
+            minRooms: 3,
+            maxRooms: 5,
+            minRoomSize: 4,
+            maxRoomSize: 6,
             enemies: [
                 { type: ENEMY_TYPES.ZAKO, dropRate: 0.1, dropItems: [ { item: 'potion' } ] }
             ],
@@ -80,6 +85,12 @@ var $f = $f || {};
         // Dungeon 2
         {
             floors: 4,
+            height: floor => 25 + floor * 5,
+            minRooms: floor => 3 + Math.floor(floor / 2),
+            maxRooms: floor => 5 + Math.floor(floor / 2),
+            minRoomSize: 4,
+            maxRoomSize: 6,
+            monsterHouse: 0.5,
             enemies: [
                 { type: ENEMY_TYPES.ZAKO, dropRate: 0.2, dropItems: [ { item: 'potion' } ] }
             ],
